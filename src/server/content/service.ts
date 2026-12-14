@@ -2,6 +2,7 @@ import type { Content, ContentStatus, ContentType, Language, Prisma, User, Vocab
 import { prisma } from "@/server/db";
 import { ForbiddenError, NotFoundError } from "@/server/errors";
 import { moderate } from "@/server/moderation/filters";
+import { assertWithinRateLimit } from "@/server/moderation/rateLimit";
 import { canView } from "./visibility";
 
 export class ContentError extends Error {
@@ -50,9 +51,9 @@ function assertCanPost(user: User) {
   if (user.status === "BANNED") throw new ContentError("BANNED", "Tài khoản của bạn đã bị khóa");
 }
 
-async function decideStatus(author: User, title: string, input: ContentInput, vocab: ReturnType<typeof cleanVocab>): Promise<ContentStatus> {
+async function decideStatus(author: User, title: string, input: ContentInput, vocab: ReturnType<typeof cleanVocab>, contentId?: string): Promise<ContentStatus> {
   const verdict = await moderate({
-    author, title, body: input.body, visibility: input.visibility,
+    contentId, author, title, body: input.body, visibility: input.visibility,
     vocabText: vocab.map((v) => `${v.term} ${v.meaning} ${v.example ?? ""}`).join("\n"),
   });
   return verdict.decision === "PUBLISH" ? "PUBLISHED" : "PENDING_REVIEW";
@@ -61,6 +62,7 @@ async function decideStatus(author: User, title: string, input: ContentInput, vo
 export async function createContent(author: User, input: ContentInput): Promise<Content> {
   assertCanPost(author);
   const { title, vocab } = await validate(input);
+  await assertWithinRateLimit(author);
   const status = await decideStatus(author, title, input, vocab);
   return prisma.content.create({
     data: {
@@ -90,7 +92,7 @@ export async function updateContent(user: User, id: string, patch: Partial<Conte
   };
   // Kiểm duyệt lại khi nội dung công khai thay đổi hoặc vừa được chuyển sang PUBLIC.
   if (merged.visibility === "PUBLIC") {
-    data.status = await decideStatus(user, title, merged, vocab);
+    data.status = await decideStatus(user, title, merged, vocab, id);
   } else if (existing.status === "PENDING_REVIEW" || existing.status === "PUBLISHED") {
     data.status = "PUBLISHED";
   }
