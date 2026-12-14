@@ -186,3 +186,7 @@ img { max-width: 100%; height: auto; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+.auth-page { max-width: 28rem; margin: var(--space-6) auto 0; }
+.auth-page h1 { font-size: var(--step-2); }
+.auth-form { margin-top: var(--space-5); }

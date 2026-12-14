@@ -1,3 +1,4 @@
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? "postgresql://lingua:lingua@localhost:5432/lingua_test";
 import { defineConfig } from "@playwright/test";
 import { existsSync } from "node:fs";
 
