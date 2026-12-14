@@ -142,7 +142,7 @@ img { max-width: 100%; height: auto; }
 .card--link:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
 .card h3 { margin-bottom: var(--space-2); }
 .card h3 a { color: var(--ink); text-decoration: none; }
-.card h3 a::after { content: ""; position: absolute; inset: 0; }
+.card--link h3 a::after { content: ""; position: absolute; inset: 0; }
 .card__meta { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; color: var(--ink-soft); font-size: var(--step--1); margin-top: var(--space-3); }
 .card-grid { display: grid; gap: var(--space-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
 
@@ -226,3 +226,7 @@ table.vocab { width: 100%; border-collapse: collapse; }
 .chip { display: inline-flex; align-items: center; min-height: 2.25rem; padding: 0.15rem 0.9rem; border: 2px solid var(--ink); border-radius: var(--radius-pill); background: var(--card); color: var(--ink); font-weight: 600; font-size: var(--step--1); text-decoration: none; }
 .chip:hover { background: #e3ede8; color: var(--ink); }
 .chip[aria-current="true"] { background: var(--marker); }
+
+.search-row { display: flex; gap: var(--space-3); max-width: 28rem; }
+.row-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+.row-actions form { margin: 0; }
