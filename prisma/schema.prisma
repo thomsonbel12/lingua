@@ -197,6 +197,7 @@ model Attempt {
   maxScore    Int?
 
   @@index([userId, contentId])
+  @@index([contentId, status, submittedAt])
 }
 
 model VocabProgress {
@@ -224,6 +225,7 @@ model VocabReview {
   createdAt   DateTime   @default(now())
 
   @@index([userId, createdAt])
+  @@index([vocabItemId])
 }
 
 model Classroom {
