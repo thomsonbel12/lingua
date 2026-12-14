@@ -6,3 +6,108 @@ datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
 }
+
+enum Role {
+  USER
+  ADMIN
+}
+enum UserStatus {
+  ACTIVE
+  RESTRICTED
+  BANNED
+}
+enum LangStatus {
+  APPROVED
+  PROPOSED
+}
+enum ContentType {
+  POST
+  LESSON
+  VOCAB_SET
+}
+enum Visibility {
+  PUBLIC
+  UNLISTED
+  PRIVATE
+}
+enum ContentStatus {
+  PUBLISHED
+  PENDING_REVIEW
+  HIDDEN
+  REMOVED
+}
+
+model User {
+  id           String     @id @default(cuid())
+  email        String     @unique
+  passwordHash String
+  displayName  String
+  role         Role       @default(USER)
+  status       UserStatus @default(ACTIVE)
+  createdAt    DateTime   @default(now())
+  sessions     Session[]
+  contents     Content[]
+  reports      Report[]
+  languages    Language[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String   @unique
+  expiresAt DateTime
+}
+
+model Language {
+  id           String     @id @default(cuid())
+  code         String     @unique
+  name         String
+  status       LangStatus @default(PROPOSED)
+  proposedById String?
+  proposedBy   User?      @relation(fields: [proposedById], references: [id], onDelete: SetNull)
+  contents     Content[]
+}
+
+model Content {
+  id         String        @id @default(cuid())
+  type       ContentType
+  title      String
+  body       String        @default("")
+  languageId String
+  language   Language      @relation(fields: [languageId], references: [id])
+  authorId   String
+  author     User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  visibility Visibility
+  status     ContentStatus
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+  vocabItems VocabItem[]
+  reports    Report[]
+
+  @@index([status, visibility, createdAt])
+  @@index([authorId])
+}
+
+model VocabItem {
+  id            String  @id @default(cuid())
+  contentId     String
+  content       Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  position      Int
+  term          String
+  meaning       String
+  pronunciation String?
+  example       String?
+}
+
+model Report {
+  id         String   @id @default(cuid())
+  contentId  String
+  content    Content  @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String
+  createdAt  DateTime @default(now())
+
+  @@unique([contentId, reporterId])
+}
