@@ -307,3 +307,27 @@ table.vocab { width: 100%; border-collapse: collapse; }
 .result-item p { margin-bottom: var(--space-2); }
 .result-item__why { background: #eef5f1; border-radius: 4px; padding: var(--space-2) var(--space-3); }
 @media (max-width: 520px) { .taker__title { font-size: 1rem; } .taker__meter { display: none; } .taker__clock { font-size: var(--step-0); padding: 0.1rem 0.7rem; } }
+
+/* Thẻ ghi nhớ và luyện tập */
+.flash, .practice { max-width: 34rem; margin-inline: auto; display: grid; gap: var(--space-4); justify-items: center; text-align: center; }
+.flash__progress { margin: 0; color: var(--ink-soft); display: flex; gap: var(--space-3); align-items: center; justify-content: center; }
+.flash__card { width: 100%; min-height: min(22rem, 60vw + 6rem); display: grid; place-items: center; padding: var(--space-6) var(--space-5); font: inherit; color: var(--ink); cursor: pointer; background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-card); box-shadow: 8px 8px 0 var(--ink), 14px 14px 0 var(--marker); transition: transform 140ms ease; }
+.flash__card:hover { transform: translate(-2px, -2px); }
+.flash__card--back { background: #fffbe3; }
+.flash__term { font-family: var(--font-display); font-weight: 800; font-size: clamp(3.5rem, 2rem + 8vw, 7rem); line-height: 1.1; overflow-wrap: anywhere; }
+.flash__back { display: grid; gap: var(--space-3); justify-items: center; }
+.flash__meaning { font-family: var(--font-display); font-weight: 750; font-size: var(--step-3); line-height: 1.15; overflow-wrap: anywhere; }
+.flash__pron { font-size: var(--step-1); color: var(--ink-soft); }
+.flash__example { font-size: var(--step-0); max-width: 28ch; }
+.flash__rate { display: flex; gap: var(--space-4); justify-content: center; flex-wrap: wrap; margin-top: var(--space-4); }
+.flash__hint { margin: 0; }
+.practice__term { font-family: var(--font-display); font-weight: 800; font-size: clamp(3rem, 2rem + 6vw, 5.5rem); line-height: 1.1; margin: var(--space-3) 0; overflow-wrap: anywhere; }
+.practice__choices { display: grid; gap: var(--space-3); width: 100%; }
+.practice__choice { width: 100%; font: inherit; font-size: var(--step-1); justify-content: center; text-align: center; color: var(--ink); }
+.practice__choice:disabled { cursor: default; opacity: 1; }
+.opt--right { background: var(--jade-deep) !important; color: #fff; border-color: var(--ink); font-weight: 600; }
+.opt--wrong { background: #fde3e0 !important; border-color: var(--lacquer); text-decoration: line-through; }
+.practice__feedback { font-weight: 700; font-size: var(--step-1); padding: var(--space-2) var(--space-4); border-radius: var(--radius-card); border: 2px solid var(--ink); }
+.practice__feedback--ok { background: var(--marker); }
+.practice__feedback--bad { background: #fde3e0; color: var(--lacquer); }
+@media (prefers-reduced-motion: reduce) { .flash__card:hover { transform: none; } }
