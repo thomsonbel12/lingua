@@ -48,3 +48,20 @@ export async function makeVocabSet(authorId: string, o: { title?: string; words?
     vocabItems: (o.words ?? [["猫", "mèo"], ["犬", "chó"], ["鳥", "chim"]]).map(([term, meaning]) => ({ term, meaning })),
   });
 }
+
+import { createClass } from "../../src/server/classes/service";
+
+/** Tạo lớp học qua service; `members` là id những người được thêm làm thành viên. */
+export async function makeClass(ownerId: string, o: { name?: string; visibility?: "PUBLIC" | "PRIVATE"; members?: string[]; code?: string } = {}) {
+  const owner = await prisma.user.findUniqueOrThrow({ where: { id: ownerId } });
+  const lang = await prisma.language.findUniqueOrThrow({ where: { code: o.code ?? "ja" } });
+  const visibility = o.visibility ?? "PUBLIC";
+  if (visibility === "PRIVATE") await prisma.user.update({ where: { id: ownerId }, data: { canCreatePrivateClass: true } });
+  const cls = await createClass(owner, { name: o.name ?? `Lớp ${Math.random().toString(36).slice(2, 7)}`, description: "", languageId: lang.id, visibility });
+  for (const uid of o.members ?? []) await prisma.classMember.create({ data: { classId: cls.id, userId: uid } });
+  return cls;
+}
+
+export async function setPlan(userId: string, on: boolean) {
+  await prisma.user.update({ where: { id: userId }, data: { canCreatePrivateClass: on } });
+}

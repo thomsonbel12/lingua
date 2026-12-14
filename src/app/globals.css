@@ -331,3 +331,15 @@ table.vocab { width: 100%; border-collapse: collapse; }
 .practice__feedback--ok { background: var(--marker); }
 .practice__feedback--bad { background: #fde3e0; color: var(--lacquer); }
 @media (prefers-reduced-motion: reduce) { .flash__card:hover { transform: none; } }
+
+/* Lớp học */
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.page-head h1 { margin: 0; }
+.class-form { max-width: 36rem; }
+.radio-group { border: 0; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+.radio-card { display: grid; grid-template-columns: auto 1fr; gap: var(--space-3); align-items: start; padding: var(--space-4); background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-card); cursor: pointer; }
+.radio-card:has(input:checked) { background: #fffbe3; box-shadow: 4px 4px 0 var(--ink); }
+.radio-card:has(input:focus-visible) { outline: 3px solid var(--jade); outline-offset: 2px; }
+.radio-card[aria-disabled="true"] { opacity: 0.7; cursor: not-allowed; border-style: dashed; }
+.radio-card input { margin-top: 0.3rem; accent-color: var(--jade); }
+.radio-card .field__hint { display: block; }
