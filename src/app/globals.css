@@ -190,3 +190,33 @@ img { max-width: 100%; height: auto; }
 .auth-page { max-width: 28rem; margin: var(--space-6) auto 0; }
 .auth-page h1 { font-size: var(--step-2); }
 .auth-form { margin-top: var(--space-5); }
+
+/* Editor */
+.editor__meta { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.editor__tabs { display: flex; gap: var(--space-2); margin-bottom: var(--space-2); }
+.editor__preview { border: 2px dashed var(--ink-soft); border-radius: var(--radius-input); padding: var(--space-4); min-height: 12rem; background: var(--card); }
+.vocab-editor { border: 2px solid var(--ink); border-radius: var(--radius-card); padding: var(--space-4); display: grid; gap: var(--space-4); background: var(--card); }
+.vocab-editor legend { font-family: var(--font-display); font-weight: 700; padding: 0 var(--space-2); }
+.vocab-editor__row { display: grid; gap: var(--space-2); grid-template-columns: 1fr 1fr; padding-bottom: var(--space-4); border-bottom: 1px dashed var(--line); }
+.vocab-editor__tools { grid-column: 1 / -1; display: flex; gap: var(--space-1); justify-content: flex-end; }
+@media (min-width: 900px) {
+  .vocab-editor__row { grid-template-columns: 1fr 1fr 1fr 1.4fr auto; align-items: start; padding-bottom: 0; border: 0; }
+  .vocab-editor__tools { grid-column: auto; }
+}
+
+/* Content page */
+.content-page { max-width: 46rem; }
+.content-page__head { margin-bottom: var(--space-5); }
+.content-page__head h1 { margin-top: var(--space-4); font-size: var(--step-3); }
+.content-page__by { color: var(--ink-soft); }
+.content-page__actions { display: flex; flex-wrap: wrap; gap: var(--space-4); align-items: flex-start; margin-top: var(--space-6); padding-top: var(--space-5); border-top: 2px solid var(--ink); }
+.content-page__actions form { margin: 0; }
+.report summary { cursor: pointer; font-weight: 600; padding: var(--space-2) 0; }
+.report[open] { min-width: min(100%, 22rem); }
+.vocab-wrap { overflow-x: auto; margin-top: var(--space-5); border: 2px solid var(--ink); border-radius: var(--radius-card); box-shadow: var(--shadow-card); background: var(--card); }
+table.vocab { width: 100%; border-collapse: collapse; }
+.vocab th, .vocab td { text-align: left; padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--line); vertical-align: top; }
+.vocab thead th { background: var(--marker); border-bottom: 2px solid var(--ink); }
+.vocab tbody th { font-family: var(--font-display); font-size: var(--step-1); font-weight: 700; }
+.vocab tbody tr:last-child > * { border-bottom: 0; }
+.card__excerpt { color: var(--ink-soft); margin-bottom: 0; }
