@@ -1,4 +1,4 @@
-import type { Content, ContentStatus, ContentType, Language, Prisma, Question, User, VocabItem, Visibility } from "@prisma/client";
+import type { Classroom, Content, ContentStatus, ContentType, Language, Prisma, Question, User, VocabItem, Visibility } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { ContentError, ForbiddenError, NotFoundError } from "@/server/errors";
 import { questionsText, validateQuestions, validateTimeLimit, type QuestionInput } from "@/server/exams/schema";
@@ -19,6 +19,7 @@ export type ContentInput = {
   questions?: QuestionInput[];
   timeLimitMinutes?: number | null;
   showAnswers?: boolean;
+  classId?: string;
 };
 
 const MAX_TITLE = 150;
@@ -53,6 +54,11 @@ async function validate(input: ContentInput) {
   return { title, vocab, questions, timeLimitSeconds };
 }
 
+/** Mức đưa cho bộ lọc kiểm duyệt: lớp public quét như nội dung public, lớp private không quét. */
+function moderationVisibility(cls: { visibility: "PUBLIC" | "PRIVATE" }): Visibility {
+  return cls.visibility === "PUBLIC" ? "PUBLIC" : "PRIVATE";
+}
+
 function assertCanPost(user: User) {
   if (user.status === "BANNED") throw new ContentError("BANNED", "Tài khoản của bạn đã bị khóa");
 }
@@ -67,13 +73,23 @@ async function decideStatus(author: User, title: string, input: ContentInput, vo
 
 export async function createContent(author: User, input: ContentInput): Promise<Content> {
   assertCanPost(author);
+  let modVis: Visibility = input.visibility;
+  if (input.classId) {
+    const cls = await prisma.classroom.findUnique({ where: { id: input.classId } });
+    if (!cls) throw new NotFoundError("Không tìm thấy lớp");
+    if (cls.ownerId !== author.id) throw new ForbiddenError("Chỉ chủ lớp mới đăng được tài liệu vào lớp");
+    input = { ...input, visibility: "CLASS", languageId: cls.languageId };
+    modVis = moderationVisibility(cls);
+  } else if (input.visibility === "CLASS") {
+    throw new ContentError("INVALID_VISIBILITY", "Mức hiển thị không hợp lệ");
+  }
   const { title, vocab, questions, timeLimitSeconds } = await validate(input);
   await assertWithinRateLimit(author);
-  const status = await decideStatus(author, title, input, vocab, undefined, questions);
+  const status = await decideStatus(author, title, { ...input, visibility: modVis }, vocab, undefined, questions);
   return prisma.content.create({
     data: {
       type: input.type, title, body: input.body, languageId: input.languageId,
-      authorId: author.id, visibility: input.visibility, status,
+      authorId: author.id, visibility: input.visibility, status, classId: input.classId ?? null,
       vocabItems: { create: vocab.map((v, position) => ({ ...v, position })) },
       ...(input.type === "EXAM"
         ? {
@@ -102,6 +118,15 @@ export async function updateContent(user: User, id: string, patch: Partial<Conte
     ...patch,
   } as ContentInput;
   merged.type = existing.type; // không đổi loại sau khi tạo
+  let modVis: Visibility = merged.visibility;
+  if (existing.classId) {
+    // Tài liệu lớp: mức hiển thị, ngôn ngữ và lớp bất biến.
+    const cls = await prisma.classroom.findUniqueOrThrow({ where: { id: existing.classId } });
+    merged.visibility = "CLASS"; merged.languageId = existing.languageId; merged.classId = existing.classId;
+    modVis = moderationVisibility(cls);
+  } else if (merged.visibility === "CLASS") {
+    throw new ContentError("INVALID_VISIBILITY", "Mức hiển thị không hợp lệ");
+  }
   const { title, vocab, questions, timeLimitSeconds } = await validate(merged);
   const data: Prisma.ContentUpdateInput = {
     title, body: merged.body, visibility: merged.visibility,
@@ -109,8 +134,8 @@ export async function updateContent(user: User, id: string, patch: Partial<Conte
     ...(existing.type === "EXAM" ? { timeLimitSeconds, showAnswers: merged.showAnswers ?? true } : {}),
   };
   // Kiểm duyệt lại khi nội dung công khai thay đổi hoặc vừa được chuyển sang PUBLIC.
-  if (merged.visibility === "PUBLIC") {
-    data.status = await decideStatus(user, title, merged, vocab, id, questions);
+  if (modVis === "PUBLIC") {
+    data.status = await decideStatus(user, title, { ...merged, visibility: modVis }, vocab, id, questions);
   } else if (existing.status === "PENDING_REVIEW" || existing.status === "PUBLISHED") {
     data.status = "PUBLISHED";
   }
@@ -134,12 +159,12 @@ export async function deleteContent(user: User, id: string): Promise<void> {
   await prisma.content.delete({ where: { id } });
 }
 
-export type ContentFull = Content & { vocabItems: VocabItem[]; questions: Question[]; author: User; language: Language };
+export type ContentFull = Content & { vocabItems: VocabItem[]; questions: Question[]; author: User; language: Language; classroom: Pick<Classroom, "id" | "name" | "visibility"> | null };
 
 export async function getContent(id: string, viewer: User | null): Promise<ContentFull | null> {
   const c = await prisma.content.findUnique({
     where: { id },
-    include: { vocabItems: { orderBy: { position: "asc" } }, questions: { orderBy: { position: "asc" } }, author: true, language: true },
+    include: { vocabItems: { orderBy: { position: "asc" } }, questions: { orderBy: { position: "asc" } }, author: true, language: true, classroom: { select: { id: true, name: true, visibility: true } } },
   });
   if (!c || !(await canAccessContent(c, viewer))) return null;
   return c;
