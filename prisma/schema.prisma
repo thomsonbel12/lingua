@@ -34,6 +34,17 @@ enum Visibility {
   PUBLIC
   UNLISTED
   PRIVATE
+  CLASS
+}
+
+enum ClassVisibility {
+  PUBLIC
+  PRIVATE
+}
+
+enum ClassRole {
+  OWNER
+  MEMBER
 }
 
 enum ContentStatus {
@@ -44,20 +55,23 @@ enum ContentStatus {
 }
 
 model User {
-  id            String          @id @default(cuid())
-  email         String          @unique
-  passwordHash  String
-  displayName   String
-  role          Role            @default(USER)
-  status        UserStatus      @default(ACTIVE)
-  createdAt     DateTime        @default(now())
-  sessions      Session[]
-  contents      Content[]
-  reports       Report[]
-  languages     Language[]
-  attempts      Attempt[]
-  vocabProgress VocabProgress[]
-  vocabReviews  VocabReview[]
+  id                    String          @id @default(cuid())
+  email                 String          @unique
+  passwordHash          String
+  displayName           String
+  role                  Role            @default(USER)
+  status                UserStatus      @default(ACTIVE)
+  createdAt             DateTime        @default(now())
+  sessions              Session[]
+  contents              Content[]
+  reports               Report[]
+  languages             Language[]
+  attempts              Attempt[]
+  vocabProgress         VocabProgress[]
+  vocabReviews          VocabReview[]
+  canCreatePrivateClass Boolean         @default(false)
+  classesOwned          Classroom[]
+  memberships           ClassMember[]
 }
 
 model Session {
@@ -69,13 +83,14 @@ model Session {
 }
 
 model Language {
-  id           String     @id @default(cuid())
-  code         String     @unique
+  id           String      @id @default(cuid())
+  code         String      @unique
   name         String
-  status       LangStatus @default(PROPOSED)
+  status       LangStatus  @default(PROPOSED)
   proposedById String?
-  proposedBy   User?      @relation(fields: [proposedById], references: [id], onDelete: SetNull)
+  proposedBy   User?       @relation(fields: [proposedById], references: [id], onDelete: SetNull)
   contents     Content[]
+  classrooms   Classroom[]
 }
 
 model Content {
@@ -97,7 +112,11 @@ model Content {
   reports          Report[]
   questions        Question[]
   attempts         Attempt[]
+  classId          String?
+  classroom        Classroom?    @relation(fields: [classId], references: [id], onDelete: Cascade)
+  assignments      Assignment[]
 
+  @@index([classId])
   @@index([status, visibility, createdAt])
   @@index([authorId])
 }
@@ -205,4 +224,48 @@ model VocabReview {
   createdAt   DateTime   @default(now())
 
   @@index([userId, createdAt])
+}
+
+model Classroom {
+  id          String          @id @default(cuid())
+  name        String
+  description String          @default("")
+  languageId  String
+  language    Language        @relation(fields: [languageId], references: [id])
+  ownerId     String
+  owner       User            @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  visibility  ClassVisibility
+  inviteCode  String?         @unique
+  createdAt   DateTime        @default(now())
+  members     ClassMember[]
+  materials   Content[]
+  assignments Assignment[]
+
+  @@index([visibility, createdAt])
+  @@index([ownerId])
+}
+
+model ClassMember {
+  id       String    @id @default(cuid())
+  classId  String
+  class    Classroom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  role     ClassRole @default(MEMBER)
+  joinedAt DateTime  @default(now())
+
+  @@unique([classId, userId])
+  @@index([userId])
+}
+
+model Assignment {
+  id        String    @id @default(cuid())
+  classId   String
+  class     Classroom @relation(fields: [classId], references: [id], onDelete: Cascade)
+  contentId String
+  content   Content   @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  dueAt     DateTime?
+  createdAt DateTime  @default(now())
+
+  @@unique([classId, contentId])
 }
