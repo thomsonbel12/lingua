@@ -48,6 +48,7 @@ export default async function ClassPage({ params }: { params: Promise<{ id: stri
           {user && cls.role === null && cls.visibility === "PUBLIC" && <form action={joinClassAction.bind(null, id)}><Button type="submit" variant="primary">Tham gia lớp</Button></form>}
           {cls.role === "MEMBER" && <form action={leaveClassAction.bind(null, id)}><Button type="submit">Rời lớp</Button></form>}
           {isOwner && <ButtonLink href={`/viet?lop=${id}`} variant="primary">Đăng tài liệu</ButtonLink>}
+          <ButtonLink href={`/lop/${id}/xep-hang`}>Xếp hạng của lớp</ButtonLink>
           {canManage && <ButtonLink href={`/lop/${id}/quan-ly`}>Quản lý lớp</ButtonLink>}
         </div>
       </header>
