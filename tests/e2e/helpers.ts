@@ -29,13 +29,13 @@ export const DEFAULT_QUESTIONS: QuestionInput[] = [
   { kind: "TRUE_FALSE", prompt: "Trái đất hình cầu", correct: ["true"] },
 ];
 
-export async function makeExam(authorId: string, o: { title?: string; questions?: QuestionInput[]; timeLimitMinutes?: number | null; showAnswers?: boolean; visibility?: "PUBLIC" | "PRIVATE" | "UNLISTED"; code?: string } = {}) {
+export async function makeExam(authorId: string, o: { title?: string; questions?: QuestionInput[]; timeLimitMinutes?: number | null; showAnswers?: boolean; visibility?: "PUBLIC" | "PRIVATE" | "UNLISTED"; code?: string; classId?: string } = {}) {
   const author = await prisma.user.findUniqueOrThrow({ where: { id: authorId } });
   const lang = await prisma.language.findUniqueOrThrow({ where: { code: o.code ?? "ja" } });
   return createContent(author, {
     type: "EXAM", title: o.title ?? `Đề thử ${Math.random().toString(36).slice(2, 7)}`, body: "", languageId: lang.id,
     visibility: o.visibility ?? "PUBLIC", questions: o.questions ?? DEFAULT_QUESTIONS,
-    timeLimitMinutes: o.timeLimitMinutes === undefined ? 10 : o.timeLimitMinutes, showAnswers: o.showAnswers,
+    timeLimitMinutes: o.timeLimitMinutes === undefined ? 10 : o.timeLimitMinutes, showAnswers: o.showAnswers, classId: o.classId,
   });
 }
 

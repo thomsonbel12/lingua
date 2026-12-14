@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/server/auth/session";
 import {
   createClass, deleteClass, getClassForViewer, joinByInvite, joinPublicClass, leaveClass, regenerateInvite, removeMember, updateClass,
 } from "@/server/classes/service";
+import { assignContent, unassign } from "@/server/classes/assignments";
 import { ContentError, ForbiddenError, NotFoundError } from "@/server/errors";
 
 export type ClassFormState = { error?: string; field?: "name" | "general" };
@@ -112,4 +113,31 @@ export async function deleteClassAction(classId: string): Promise<void> {
     if (!(e instanceof ForbiddenError || e instanceof NotFoundError)) throw e;
   }
   redirect("/lop");
+}
+
+export type AssignState = { error?: string };
+
+export async function assignAction(classId: string, _prev: AssignState, fd: FormData): Promise<AssignState> {
+  const user = await requireUser(`/lop/${classId}`);
+  const dueRaw = String(fd.get("dueAt") ?? "").trim();
+  const due = dueRaw ? new Date(dueRaw) : null;
+  if (due && Number.isNaN(due.getTime())) return { error: "Hạn nộp không hợp lệ" };
+  try {
+    await assignContent(user, classId, String(fd.get("contentId") ?? ""), due);
+  } catch (e) {
+    if (e instanceof ContentError || e instanceof ForbiddenError || e instanceof NotFoundError) return { error: e.message };
+    throw e;
+  }
+  revalidatePath(`/lop/${classId}`);
+  return {};
+}
+
+export async function unassignAction(classId: string, assignmentId: string): Promise<void> {
+  const user = await requireUser(`/lop/${classId}`);
+  try {
+    await unassign(user, classId, assignmentId);
+  } catch (e) {
+    if (!(e instanceof ForbiddenError || e instanceof NotFoundError)) throw e;
+  }
+  revalidatePath(`/lop/${classId}`);
 }

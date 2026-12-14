@@ -351,3 +351,7 @@ table.vocab { width: 100%; border-collapse: collapse; }
 .invite-box .search-row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
 .invite-box .input { flex: 1 1 14rem; min-width: 0; }
 .editor__class { grid-column: 1 / -1; margin: 0; padding: var(--space-3) var(--space-4); background: #fffbe3; border: 2px solid var(--ink); border-radius: var(--radius-card); }
+.assign-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+.assign-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-card); box-shadow: 4px 4px 0 var(--ink); }
+.assign-item a { overflow-wrap: anywhere; }
+.assign-form { max-width: 36rem; }

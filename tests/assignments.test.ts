@@ -127,3 +127,16 @@ describe("getAssignmentResults", () => {
     expect(by[m2.id]).toMatchObject({ studied: 0, total: 3 });
   });
 });
+
+describe("listAssignable", () => {
+  it("chỉ liệt kê đề và bộ từ vựng đã đăng của chủ lớp (kể cả tài liệu lớp này), loại tài liệu lớp khác", async () => {
+    const { listAssignable } = await import("@/server/classes/assignments");
+    const mine = await doc({ visibility: "PRIVATE" }); const mat = await doc({ visibility: "CLASS", classId: cls.id });
+    const set = await doc({ type: "VOCAB_SET" });
+    const other = await prisma.classroom.create({ data: { name: "K", languageId: lang.id, ownerId: owner.id, visibility: "PRIVATE", inviteCode: "c9", members: { create: { userId: owner.id, role: "OWNER" } } } });
+    await doc({ visibility: "CLASS", classId: other.id }); await doc({ type: "POST" }); await doc({ status: "PENDING_REVIEW" }); await doc({ author: outsider });
+    const ids = (await listAssignable(owner, cls.id)).map((c) => c.id);
+    expect(ids.sort()).toEqual([mine.id, mat.id, set.id].sort());
+    expect(await err(listAssignable(m1, cls.id))).toBeInstanceOf(ForbiddenError);
+  });
+});

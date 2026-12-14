@@ -99,3 +99,22 @@ export async function getAssignmentResults(owner: User, classId: string, assignm
   }
   return { assignment: view(a), rows };
 }
+
+/** Nội dung chủ lớp có thể giao: đề và bộ từ vựng đã đăng của chính họ, không kể tài liệu của lớp khác. */
+export async function listAssignable(owner: User, classId: string): Promise<{ id: string; title: string; type: ContentType }[]> {
+  const cls = await loadOwnedClass(owner, classId);
+  return prisma.content.findMany({
+    where: { authorId: cls.ownerId, type: { in: ["EXAM", "VOCAB_SET"] }, status: "PUBLISHED", OR: [{ classId: null }, { classId }] },
+    orderBy: { createdAt: "desc" },
+    select: { id: true, title: true, type: true },
+  });
+}
+
+/** Các lớp (người xem là thành viên) đang giao nội dung này. */
+export async function assignedClassesFor(user: User, contentId: string): Promise<{ id: string; name: string }[]> {
+  const rows = await prisma.assignment.findMany({
+    where: { contentId, class: { members: { some: { userId: user.id } } } },
+    select: { class: { select: { id: true, name: true } } },
+  });
+  return rows.map((r) => r.class);
+}

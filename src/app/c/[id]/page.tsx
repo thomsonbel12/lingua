@@ -10,6 +10,7 @@ import { ReportButton } from "@/components/content/ReportButton";
 import { deleteContentAction } from "@/app/c/actions";
 import { startExamAction } from "@/app/thi/actions";
 import { listMyAttempts } from "@/server/exams/attempts";
+import { assignedClassesFor } from "@/server/classes/assignments";
 
 export default async function ContentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -19,6 +20,7 @@ export default async function ContentPage({ params }: { params: Promise<{ id: st
   const isAuthor = user?.id === c.authorId;
   const canDelete = isAuthor || user?.role === "ADMIN";
   const attempts = c.type === "EXAM" && user ? await listMyAttempts(user, c.id) : [];
+  const assignedIn = user && !c.classId ? await assignedClassesFor(user, c.id) : [];
   return (
     <article className="content-page">
       <header className="content-page__head">
@@ -30,6 +32,7 @@ export default async function ContentPage({ params }: { params: Promise<{ id: st
         </div>
         <h1>{c.title}</h1>
         {c.classroom && <p><Link href={`/lop/${c.classroom.id}`}>Về lớp {c.classroom.name}</Link></p>}
+        {assignedIn.map((k) => <p key={k.id}>Được giao trong lớp <Link href={`/lop/${k.id}`}>{k.name}</Link></p>)}
         <p className="content-page__by">Bởi {c.author.displayName}, {c.createdAt.toLocaleDateString("vi-VN")}</p>
       </header>
 
