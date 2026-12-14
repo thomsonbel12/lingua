@@ -13,7 +13,7 @@ export type EditorInitial = {
   title: string;
   body: string;
   languageId: string;
-  visibility: "PUBLIC" | "UNLISTED" | "PRIVATE";
+  visibility: "PUBLIC" | "UNLISTED" | "PRIVATE" | "CLASS";
   vocab: { term: string; meaning: string; pronunciation?: string | null; example?: string | null }[];
   questions?: QuestionInput[];
   timeLimitMinutes?: number | null;

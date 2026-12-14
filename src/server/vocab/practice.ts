@@ -1,7 +1,7 @@
 import type { User } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { NotFoundError } from "@/server/errors";
-import { canView } from "@/server/content/visibility";
+import { canAccessContent } from "@/server/classes/access";
 import { loadViewableSet, recordReview } from "./review";
 
 export class PracticeError extends Error {
@@ -43,7 +43,7 @@ export async function checkPracticeAnswer(
   chosenMeaning: string,
 ): Promise<{ correct: boolean; correctMeaning: string }> {
   const item = await prisma.vocabItem.findUnique({ where: { id: vocabItemId }, include: { content: true } });
-  if (!item || item.content.type !== "VOCAB_SET" || !canView(item.content, user, { direct: true })) throw new NotFoundError();
+  if (!item || item.content.type !== "VOCAB_SET" || !(await canAccessContent(item.content, user))) throw new NotFoundError();
   const correct = chosenMeaning === item.meaning;
   await recordReview(user, vocabItemId, correct, "QUIZ");
   return { correct, correctMeaning: item.meaning };

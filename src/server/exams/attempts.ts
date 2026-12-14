@@ -1,7 +1,7 @@
 import type { Attempt, Prisma, User } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { ForbiddenError, NotFoundError } from "@/server/errors";
-import { canView } from "@/server/content/visibility";
+import { canAccessContent } from "@/server/classes/access";
 import { gradeAttempt, type Answer, type SnapshotQuestion } from "./grading";
 
 export const GRACE_MS = 15_000;
@@ -55,12 +55,14 @@ async function loadOwned(user: User, attemptId: string) {
   const a = await prisma.attempt.findUnique({ where: { id: attemptId }, include: { content: true } });
   if (!a) throw new NotFoundError("Không tìm thấy lượt làm bài");
   if (a.userId !== user.id) throw new ForbiddenError();
+  // Nội dung của lớp: mất quyền vào lớp thì mất luôn quyền với mọi lượt làm.
+  if (a.content.classId && !(await canAccessContent(a.content, user))) throw new NotFoundError();
   return a;
 }
 
 export async function startAttempt(user: User, examId: string): Promise<{ attemptId: string }> {
   const exam = await prisma.content.findUnique({ where: { id: examId }, include: { questions: { orderBy: { position: "asc" } } } });
-  if (!exam || exam.type !== "EXAM" || !canView(exam, user, { direct: true }) || exam.questions.length === 0) {
+  if (!exam || exam.type !== "EXAM" || !(await canAccessContent(exam, user)) || exam.questions.length === 0) {
     throw new NotFoundError();
   }
   const open = await prisma.attempt.findFirst({ where: { userId: user.id, contentId: examId, status: "IN_PROGRESS" }, orderBy: { startedAt: "desc" } });

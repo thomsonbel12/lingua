@@ -1,7 +1,7 @@
 import type { Content, Report, User, UserStatus } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { ForbiddenError, NotFoundError } from "@/server/errors";
-import { canView } from "@/server/content/visibility";
+import { canAccessContent } from "@/server/classes/access";
 
 export const REPORT_HIDE_THRESHOLD = 3;
 
@@ -13,7 +13,7 @@ export async function reportContent(reporter: User, contentId: string, reason: s
   const text = reason.trim();
   if (!text) throw new Error("Hãy nhập lý do báo cáo");
   const c = await prisma.content.findUnique({ where: { id: contentId } });
-  if (!c || !canView(c, reporter, { direct: true })) throw new NotFoundError();
+  if (!c || !(await canAccessContent(c, reporter))) throw new NotFoundError();
   if (c.authorId === reporter.id) throw new ForbiddenError("Bạn không thể báo cáo nội dung của chính mình");
   await prisma.report.upsert({
     where: { contentId_reporterId: { contentId, reporterId: reporter.id } },

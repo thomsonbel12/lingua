@@ -1,7 +1,7 @@
 import type { User } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { NotFoundError } from "@/server/errors";
-import { canView } from "@/server/content/visibility";
+import { canAccessContent } from "@/server/classes/access";
 
 /** Số ngày chờ theo hộp Leitner 0..5. */
 export const LEITNER_DAYS = [0, 1, 3, 7, 14, 30];
@@ -20,7 +20,7 @@ export type Card = {
 /** Tải bộ từ vựng người dùng được xem (kèm các từ) hoặc ném NotFoundError. */
 export async function loadViewableSet(user: User, setId: string) {
   const set = await prisma.content.findUnique({ where: { id: setId }, include: { vocabItems: { orderBy: { position: "asc" } } } });
-  if (!set || set.type !== "VOCAB_SET" || !canView(set, user, { direct: true })) throw new NotFoundError();
+  if (!set || set.type !== "VOCAB_SET" || !(await canAccessContent(set, user))) throw new NotFoundError();
   return set;
 }
 
@@ -53,7 +53,7 @@ export async function recordReview(
   kind: "CARD" | "QUIZ" = "CARD",
 ): Promise<{ box: number; dueAt: Date }> {
   const item = await prisma.vocabItem.findUnique({ where: { id: vocabItemId }, include: { content: true } });
-  if (!item || item.content.type !== "VOCAB_SET" || !canView(item.content, user, { direct: true })) throw new NotFoundError();
+  if (!item || item.content.type !== "VOCAB_SET" || !(await canAccessContent(item.content, user))) throw new NotFoundError();
 
   const prev = await prisma.vocabProgress.findUnique({ where: { userId_vocabItemId: { userId: user.id, vocabItemId } } });
   const box = remembered ? Math.min((prev?.box ?? 0) + 1, MAX_BOX) : 0;

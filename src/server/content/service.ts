@@ -4,7 +4,7 @@ import { ContentError, ForbiddenError, NotFoundError } from "@/server/errors";
 import { questionsText, validateQuestions, validateTimeLimit, type QuestionInput } from "@/server/exams/schema";
 import { moderate } from "@/server/moderation/filters";
 import { assertWithinRateLimit } from "@/server/moderation/rateLimit";
-import { canView } from "./visibility";
+import { canAccessContent } from "@/server/classes/access";
 
 export { ContentError };
 
@@ -141,7 +141,7 @@ export async function getContent(id: string, viewer: User | null): Promise<Conte
     where: { id },
     include: { vocabItems: { orderBy: { position: "asc" } }, questions: { orderBy: { position: "asc" } }, author: true, language: true },
   });
-  if (!c || !canView(c, viewer, { direct: true })) return null;
+  if (!c || !(await canAccessContent(c, viewer))) return null;
   return c;
 }
 
