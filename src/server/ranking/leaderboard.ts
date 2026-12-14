@@ -1,7 +1,8 @@
-import { Prisma } from "@prisma/client";
+import { Prisma, type User } from "@prisma/client";
 import { prisma } from "@/server/db";
 import { RANKING } from "./rules";
 import { periodStart, type Period } from "./period";
+import { getClassForViewer } from "@/server/classes/service";
 
 export type Scope = { kind: "GLOBAL" } | { kind: "LANGUAGE"; languageId: string } | { kind: "CLASS"; classId: string };
 export type LeaderboardRow = { rank: number; userId: string; displayName: string; points: number; examPoints: number; vocabPoints: number };
@@ -87,4 +88,10 @@ export async function getLeaderboard(opts: LeaderboardOpts): Promise<Leaderboard
   const page = rows.filter((r) => Number(r.rn) <= limit).map(toRow);
   const meRaw = viewer ? rows.find((r) => r.userId === viewer) : undefined;
   return { rows: page, me: meRaw ? toRow(meRaw) : null, total: rows.length ? Number(rows[0].total) : 0 };
+}
+
+/** Bảng của lớp; null khi lớp không tồn tại hoặc người xem không xem được lớp (cùng quy tắc với trang lớp). */
+export async function getClassLeaderboard(viewer: User | null, classId: string, period: Period, opts: { limit?: number; now?: Date } = {}): Promise<Leaderboard | null> {
+  if (!(await getClassForViewer(viewer, classId))) return null;
+  return getLeaderboard({ scope: { kind: "CLASS", classId }, period, viewerId: viewer?.id ?? null, ...opts });
 }
