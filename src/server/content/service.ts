@@ -77,6 +77,7 @@ export async function updateContent(user: User, id: string, patch: Partial<Conte
   const existing = await prisma.content.findUnique({ where: { id }, include: { vocabItems: true } });
   if (!existing) throw new NotFoundError();
   if (existing.authorId !== user.id) throw new ForbiddenError();
+  if (existing.status === "REMOVED") throw new ForbiddenError("Nội dung này đã bị gỡ nên không thể chỉnh sửa");
   assertCanPost(user);
   const merged: ContentInput = {
     type: existing.type, title: existing.title, body: existing.body, languageId: existing.languageId,
