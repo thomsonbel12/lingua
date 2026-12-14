@@ -76,6 +76,12 @@ describe("tạo lớp", () => {
     expect(code(await fails(createClass(owner, input({ name: "L11" }))))).toBe("LIMIT_REACHED");
   });
 
+  it("tài khoản bị hạn chế không tạo được lớp public (tránh spam), lớp private vẫn được", async () => {
+    const restricted = await mk("r@ex.com", { status: "RESTRICTED", canCreatePrivateClass: true });
+    expect(code(await fails(createClass(restricted, input())))).toBe("RESTRICTED");
+    await expect(createClass(restricted, input({ visibility: "PRIVATE" }))).resolves.toBeDefined();
+  });
+
   it("người bị khóa không tạo, không tham gia", async () => {
     const banned = await mk("b@ex.com", { status: "BANNED" });
     expect(code(await fails(createClass(banned, input())))).toBe("BANNED");

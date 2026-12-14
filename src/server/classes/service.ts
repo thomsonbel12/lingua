@@ -37,6 +37,9 @@ async function checkText(user: User, name: string, description: string, visibili
 
 export async function createClass(user: User, input: ClassInput): Promise<Classroom> {
   assertActive(user);
+  if (user.status === "RESTRICTED" && input.visibility === "PUBLIC") {
+    throw new ContentError("RESTRICTED", "Tài khoản đang bị hạn chế nên chưa thể tạo lớp công khai");
+  }
   const name = input.name.trim();
   const description = input.description.trim();
   await checkText(user, name, description, input.visibility);
