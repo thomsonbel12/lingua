@@ -11,7 +11,29 @@ Và **giai đoạn 3** (lớp học):
 - **Gói**: tạo lớp private cần cờ gói. Quản trị viên bật/tắt tay ở Quản trị, Người dùng, nút "Bật gói" / "Tắt gói". Tắt cờ không ảnh hưởng lớp private đã có, chỉ chặn tạo lớp private mới.
 - Chủ lớp đăng tài liệu riêng của lớp (`/viet?lop=<id>`), giao bộ đề và bộ từ vựng cho lớp, và xem kết quả từng thành viên.
 
-Xếp hạng (giai đoạn 4) sẽ làm sau (xem `docs/superpowers/specs/`).
+Và **giai đoạn 4** (xếp hạng):
+- **Bảng xếp hạng** toàn trang, theo ngôn ngữ (`/xep-hang`) và theo lớp (`/lop/<id>/xep-hang`), theo tuần hoặc mọi thời gian. Trang cá nhân hiện điểm và hạng của người đó.
+- Điểm **tính khi đọc** từ kết quả bài thi và ôn từ vựng (không có bảng điểm riêng), nên nội dung bị gỡ hoặc người dùng bị khóa biến khỏi bảng ngay. Điểm đề dùng bản chụp câu hỏi của lượt làm, nên sửa đề không đổi điểm cũ.
+- Chống cày điểm: chỉ lượt tốt nhất mỗi đề, không tính đề hoặc bộ từ vựng tự tạo, không tính lượt nộp trễ. Bảng công khai chỉ tính nội dung công khai từ 5 câu trở lên và giới hạn điểm đề từ cùng một tác giả.
+
+### Luật điểm
+
+Mọi hằng số nằm ở `RANKING` trong `src/server/ranking/rules.ts`; muốn đổi luật chỉ cần sửa ở đó.
+
+| Hằng số | Giá trị | Ý nghĩa |
+|---|---|---|
+| `MIN_QUESTIONS_PUBLIC` | 5 | Đề công khai cần ít nhất ngần này câu mới lên bảng toàn trang và theo ngôn ngữ |
+| `QUESTION_WEIGHT` | 5 | Điểm mỗi câu đúng hoàn toàn: điểm đề = tỉ lệ đúng × 5 × số câu |
+| `MAX_WEIGHTED_QUESTIONS` | 20 | Số câu tối đa được tính, nên mỗi đề tối đa 100 điểm |
+| `PER_AUTHOR_CAP` | 300 | Điểm đề từ cùng một tác giả cộng lại tối đa (bảng công khai) |
+| `VOCAB_DAILY_CAP` | 50 | Điểm từ vựng tối đa mỗi người mỗi ngày (1 điểm cho mỗi từ nhớ đúng, mỗi từ một lần mỗi ngày) |
+| `TZ` | `Asia/Ho_Chi_Minh` | Tuần bắt đầu thứ Hai 00:00, ngày bắt đầu 00:00 theo giờ này |
+
+Bảng theo lớp chỉ tính thành viên hiện tại và nội dung của lớp (tài liệu lớp hoặc nội dung được giao), không áp ngưỡng 5 câu và trần theo tác giả.
+
+### Dữ liệu mẫu
+
+`npx prisma db seed` thêm nội dung thật bằng tiếng Nhật (JLPT N5) và tiếng Anh (A2 đến B1): 11 bộ từ vựng, 12 bài học, 9 bộ đề thi, đăng bởi tài khoản "Lingua Team", cùng 6 học viên mẫu đã làm đề và ôn từ để bảng xếp hạng có dữ liệu. Có thể chạy lại an toàn (không tạo trùng). Đặt `SEED_DEMO=0` để bỏ học viên mẫu, `SEED_PASSWORD` để đặt mật khẩu cho các tài khoản mẫu (mặc định ngẫu nhiên, không đăng nhập được).
 
 ## Chạy bằng Docker
 
