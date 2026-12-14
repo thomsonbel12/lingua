@@ -72,3 +72,23 @@ export async function classPost(ownerId: string, classId: string, title: string)
   const lang = await prisma.language.findUniqueOrThrow({ where: { code: "ja" } });
   return createContent(owner, { type: "POST", title, body: "nội dung", languageId: lang.id, visibility: "PUBLIC", classId });
 }
+
+/** Đề công khai nhiều câu chèn thẳng bằng Prisma (không qua kiểm duyệt) để dựng dữ liệu xếp hạng. */
+export async function makeRankedExam(authorId: string, o: { code?: string; questions?: number; title?: string; classId?: string } = {}) {
+  const lang = await prisma.language.findUniqueOrThrow({ where: { code: o.code ?? "ja" } });
+  const n = o.questions ?? 5;
+  return prisma.content.create({
+    data: {
+      type: "EXAM", title: o.title ?? `Đề xếp hạng ${Math.random().toString(36).slice(2, 7)}`, languageId: lang.id, authorId,
+      visibility: o.classId ? "CLASS" : "PUBLIC", status: "PUBLISHED", classId: o.classId,
+      questions: { create: Array.from({ length: n }, (_, position) => ({ position, kind: "TRUE_FALSE" as const, prompt: `Câu ${position + 1}`, correct: ["true"] })) },
+    },
+  });
+}
+
+export function rankAttempt(userId: string, examId: string, score: number, o: { questions?: number; submittedAt?: Date; late?: boolean } = {}) {
+  const n = o.questions ?? 5;
+  return prisma.attempt.create({
+    data: { userId, contentId: examId, status: "SUBMITTED", late: o.late ?? false, score, maxScore: n, questions: Array.from({ length: n }, (_, i) => ({ id: `q${i}` })), submittedAt: o.submittedAt ?? new Date() },
+  });
+}

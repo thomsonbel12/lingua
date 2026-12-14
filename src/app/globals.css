@@ -91,7 +91,7 @@ img { max-width: 100%; height: auto; }
   .header__inner { gap: var(--space-3); }
   .header__actions { margin-left: auto; gap: var(--space-3); }
   .mobile-nav {
-    display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; inset: auto 0 0 0; z-index: 30;
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; inset: auto 0 0 0; z-index: 30;
     background: var(--paper); border-top: 2px solid var(--ink); padding-bottom: env(safe-area-inset-bottom);
   }
   .mobile-nav a { text-align: center; padding: var(--space-3) var(--space-1); font-size: var(--step--1); font-weight: 600; color: var(--ink); text-decoration: none; }
@@ -355,3 +355,44 @@ table.vocab { width: 100%; border-collapse: collapse; }
 .assign-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); padding: var(--space-4); background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-card); box-shadow: 4px 4px 0 var(--ink); }
 .assign-item a { overflow-wrap: anywhere; }
 .assign-form { max-width: 36rem; }
+
+/* ---- Xếp hạng ---- */
+.period-tabs { display: inline-flex; border: 2px solid var(--ink); border-radius: var(--radius-pill); overflow: hidden; background: var(--card); box-shadow: 3px 3px 0 var(--ink); }
+.period-tab { padding: 0.4rem 1.1rem; font-weight: 600; font-size: var(--step--1); color: var(--ink); text-decoration: none; min-height: 2.5rem; display: inline-flex; align-items: center; }
+.period-tab + .period-tab { border-left: 2px solid var(--ink); }
+.period-tab[aria-current="true"] { background: var(--marker); }
+.lead { color: var(--ink-soft); max-width: 60ch; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+.podium { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--space-3); }
+.podium__step { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-4) var(--space-5); background: var(--card); border: 2px solid var(--ink); border-radius: var(--radius-card); box-shadow: var(--shadow-card); }
+.podium__step--1 { background: var(--marker); }
+.podium__rank { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); line-height: 1.1; }
+.podium__name { font-weight: 700; color: var(--ink); overflow-wrap: anywhere; }
+.podium__points strong { font-family: var(--font-display); font-size: var(--step-2); }
+@media (min-width: 761px) {
+  .podium { grid-template-columns: repeat(3, 1fr); align-items: end; }
+  .podium__step--1 { order: 2; padding-block: var(--space-7) var(--space-5); }
+  .podium__step--2 { order: 1; padding-block: var(--space-5); }
+  .podium__step--3 { order: 3; }
+}
+
+.lb-wrap { overflow-x: auto; border: 2px solid var(--ink); border-radius: var(--radius-card); background: var(--card); box-shadow: var(--shadow-card); }
+.lb { width: 100%; border-collapse: collapse; }
+.lb th, .lb td { padding: var(--space-3) var(--space-4); text-align: left; border-bottom: 1px solid var(--line); }
+.lb thead th { font-size: var(--step--1); color: var(--ink-soft); border-bottom: 2px solid var(--ink); }
+.lb tbody tr:last-child td { border-bottom: 0; }
+.lb__rank { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); width: 4.5rem; }
+.lb__name a { font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.lb__me { margin-left: var(--space-2); }
+.lb__points { white-space: nowrap; }
+.lb__points strong { font-family: var(--font-display); font-size: var(--step-1); }
+.lb__detail { display: none; margin-left: var(--space-3); font-size: var(--step--1); color: var(--ink-soft); }
+@media (min-width: 761px) { .lb__detail { display: inline; } }
+.lb__row--me { background: color-mix(in srgb, var(--marker) 35%, var(--card)); }
+.lb__count { color: var(--ink-soft); font-size: var(--step--1); margin: 0; }
+.lb-me__title { font-size: var(--step-1); }
+
+.rules { border: 2px solid var(--ink); border-radius: var(--radius-card); background: var(--card); padding: var(--space-3) var(--space-5); }
+.rules summary { cursor: pointer; font-weight: 700; min-height: 2.25rem; display: flex; align-items: center; }
+.rules ul { margin: var(--space-3) 0 var(--space-2); padding-left: 1.2rem; display: grid; gap: var(--space-2); }

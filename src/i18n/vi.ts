@@ -4,6 +4,7 @@ export const vi = {
   navExplore: "Khám phá",
   navWrite: "Viết bài",
   navClasses: "Lớp học",
+  navRanking: "Xếp hạng",
   navLibrary: "Kho của tôi",
   navLogin: "Đăng nhập",
   navRegister: "Đăng ký",

@@ -13,6 +13,7 @@ export async function Header() {
         <nav className="nav" aria-label="Chính">
           <Link href="/kham-pha">{t("navExplore")}</Link>
           <Link href="/lop">{t("navClasses")}</Link>
+          <Link href="/xep-hang">{t("navRanking")}</Link>
           <Link href="/viet">{t("navWrite")}</Link>
           {user && <Link href="/kho-cua-toi">{t("navLibrary")}</Link>}
           {user?.role === "ADMIN" && <Link href="/quan-tri">{t("navAdmin")}</Link>}
