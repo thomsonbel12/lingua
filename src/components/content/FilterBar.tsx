@@ -21,5 +21,5 @@ export function Chips({ label, options, current, make }: { label: string; option
   );
 }
 
-export const TYPE_OPTIONS: Opt[] = (["POST", "LESSON", "VOCAB_SET"] as const).map((v) => ({ value: v, label: t(`type${v}` as MessageKey) }));
+export const TYPE_OPTIONS: Opt[] = (["POST", "LESSON", "VOCAB_SET", "EXAM"] as const).map((v) => ({ value: v, label: t(`type${v}` as MessageKey) }));
 export { href };

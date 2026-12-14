@@ -18,3 +18,33 @@ export async function signIn(context: BrowserContext, userId: string) {
 }
 
 export { seedLanguages, prisma };
+
+import { createContent } from "../../src/server/content/service";
+import type { QuestionInput } from "../../src/server/exams/schema";
+
+export const SECRET_EXPLANATION = "LOIGIAI-DUY-NHAT-123";
+export const DEFAULT_QUESTIONS: QuestionInput[] = [
+  { kind: "SINGLE", prompt: "Hai cộng hai bằng mấy?", choices: ["Ba", "Bốn", "Năm"], correct: ["1"], explanation: SECRET_EXPLANATION, points: 2 },
+  { kind: "FILL", prompt: "Mèo tiếng Nhật là gì?", correct: ["猫", "ねこ"] },
+  { kind: "TRUE_FALSE", prompt: "Trái đất hình cầu", correct: ["true"] },
+];
+
+export async function makeExam(authorId: string, o: { title?: string; questions?: QuestionInput[]; timeLimitMinutes?: number | null; showAnswers?: boolean; visibility?: "PUBLIC" | "PRIVATE" | "UNLISTED"; code?: string } = {}) {
+  const author = await prisma.user.findUniqueOrThrow({ where: { id: authorId } });
+  const lang = await prisma.language.findUniqueOrThrow({ where: { code: o.code ?? "ja" } });
+  return createContent(author, {
+    type: "EXAM", title: o.title ?? `Đề thử ${Math.random().toString(36).slice(2, 7)}`, body: "", languageId: lang.id,
+    visibility: o.visibility ?? "PUBLIC", questions: o.questions ?? DEFAULT_QUESTIONS,
+    timeLimitMinutes: o.timeLimitMinutes === undefined ? 10 : o.timeLimitMinutes, showAnswers: o.showAnswers,
+  });
+}
+
+export async function makeVocabSet(authorId: string, o: { title?: string; words?: [string, string][]; visibility?: "PUBLIC" | "PRIVATE" } = {}) {
+  const author = await prisma.user.findUniqueOrThrow({ where: { id: authorId } });
+  const lang = await prisma.language.findUniqueOrThrow({ where: { code: "ja" } });
+  return createContent(author, {
+    type: "VOCAB_SET", title: o.title ?? `Bộ từ ${Math.random().toString(36).slice(2, 7)}`, body: "", languageId: lang.id,
+    visibility: o.visibility ?? "PUBLIC",
+    vocabItems: (o.words ?? [["猫", "mèo"], ["犬", "chó"], ["鳥", "chim"]]).map(([term, meaning]) => ({ term, meaning })),
+  });
+}

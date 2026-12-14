@@ -3,7 +3,8 @@
 import { redirect } from "next/navigation";
 import type { ContentType, Visibility } from "@prisma/client";
 import { getCurrentUser } from "@/server/auth/session";
-import { ContentError, createContent, deleteContent, updateContent, type ContentInput } from "@/server/content/service";
+import { createContent, deleteContent, updateContent, type ContentInput } from "@/server/content/service";
+import { ContentError } from "@/server/errors";
 import { RateLimitError } from "@/server/moderation/rateLimit";
 import { reportContent } from "@/server/moderation/reports";
 import { LanguageError, proposeLanguage } from "@/server/languages";
@@ -22,7 +23,17 @@ function readInput(fd: FormData): ContentInput {
   const meanings = fd.getAll("meaning").map(String);
   const prons = fd.getAll("pronunciation").map(String);
   const examples = fd.getAll("example").map(String);
+  let questions: ContentInput["questions"];
+  try {
+    questions = JSON.parse(String(fd.get("questions") ?? "[]"));
+  } catch {
+    throw new ContentError("INVALID_QUESTION", "Dữ liệu câu hỏi không hợp lệ");
+  }
+  const minutesRaw = String(fd.get("timeLimitMinutes") ?? "").trim();
   return {
+    questions,
+    timeLimitMinutes: minutesRaw === "" ? null : Number(minutesRaw),
+    showAnswers: fd.get("showAnswers") === "on",
     type: String(fd.get("type")) as ContentType,
     title: String(fd.get("title") ?? ""),
     body: String(fd.get("body") ?? ""),

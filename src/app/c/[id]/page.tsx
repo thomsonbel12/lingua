@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/Button";
 import { Markdown } from "@/components/content/Markdown";
 import { ReportButton } from "@/components/content/ReportButton";
 import { deleteContentAction } from "@/app/c/actions";
+import { startExamAction } from "@/app/thi/actions";
+import { listMyAttempts } from "@/server/exams/attempts";
 
 export default async function ContentPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,6 +18,7 @@ export default async function ContentPage({ params }: { params: Promise<{ id: st
   if (!c) notFound();
   const isAuthor = user?.id === c.authorId;
   const canDelete = isAuthor || user?.role === "ADMIN";
+  const attempts = c.type === "EXAM" && user ? await listMyAttempts(user, c.id) : [];
   return (
     <article className="content-page">
       <header className="content-page__head">
@@ -46,6 +49,42 @@ export default async function ContentPage({ params }: { params: Promise<{ id: st
               ))}
             </tbody>
           </table>
+        </div>
+      )}
+
+      {c.type === "EXAM" && (
+        <section className="exam-box" aria-labelledby="exam-info">
+          <h2 id="exam-info">Làm bài thi</h2>
+          <p className="exam-box__facts">
+            <strong>{c.questions.length} câu hỏi</strong>
+            <span>{c.timeLimitSeconds ? `${c.timeLimitSeconds / 60} phút` : "Không giới hạn thời gian"}</span>
+            <span>{c.showAnswers ? "Xem đáp án sau khi nộp" : "Không xem đáp án sau khi nộp"}</span>
+          </p>
+          {user ? (
+            <form action={startExamAction.bind(null, c.id)}><Button type="submit" variant="primary">Bắt đầu làm bài</Button></form>
+          ) : (
+            <Link className="btn btn--primary" href="/dang-nhap">Đăng nhập để làm bài</Link>
+          )}
+          {attempts.length > 0 && (
+            <>
+              <h3>Các lần làm của bạn</h3>
+              <ul className="attempt-list">
+                {attempts.map((a) => (
+                  <li key={a.attemptId}>
+                    <Link href={`/thi/${a.attemptId}/ket-qua`}><strong>{a.score}/{a.maxScore}</strong> điểm, {a.submittedAt.toLocaleString("vi-VN")}</Link>
+                    {a.late && <Badge tone="marker">Nộp trễ</Badge>}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </section>
+      )}
+
+      {c.type === "VOCAB_SET" && user && (
+        <div className="content-page__actions study-actions">
+          <Link className="btn btn--primary" href={`/c/${c.id}/on-tap`}>Học bằng thẻ</Link>
+          <Link className="btn" href={`/c/${c.id}/luyen-tap`}>Luyện tập</Link>
         </div>
       )}
 

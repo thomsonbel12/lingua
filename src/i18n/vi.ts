@@ -22,6 +22,7 @@ export const vi = {
   typePOST: "Bài viết",
   typeLESSON: "Bài học",
   typeVOCAB_SET: "Bộ từ vựng",
+  typeEXAM: "Bộ đề thi",
   visPUBLIC: "Công khai",
   visUNLISTED: "Ai có link",
   visPRIVATE: "Riêng tư",

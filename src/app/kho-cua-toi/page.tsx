@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { ButtonLink } from "@/components/ui/Button";
 
 export const metadata: Metadata = { title: "Kho của tôi" };
-const TYPES = ["POST", "LESSON", "VOCAB_SET"];
+const TYPES = ["POST", "LESSON", "VOCAB_SET", "EXAM"];
 
 export default async function LibraryPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const user = await getCurrentUser();

@@ -230,3 +230,30 @@ table.vocab { width: 100%; border-collapse: collapse; }
 .search-row { display: flex; gap: var(--space-3); max-width: 28rem; }
 .row-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
 .row-actions form { margin: 0; }
+
+/* Exam editor */
+.questions { display: grid; gap: var(--space-5); }
+.q-card { border: 2px solid var(--ink); border-left-width: 10px; border-radius: var(--radius-card); box-shadow: var(--shadow-card); background: var(--card); padding: var(--space-5); display: grid; gap: var(--space-4); min-width: 0; }
+.q-card legend { font-family: var(--font-display); font-weight: 800; font-size: var(--step-1); padding: 0 var(--space-3); background: var(--marker); border: 2px solid var(--ink); border-radius: var(--radius-pill); }
+.q-card__top { display: grid; gap: var(--space-4); grid-template-columns: 2fr 1fr; }
+.q-card__prompt { min-height: 5rem; }
+.q-card__explain { min-height: 4rem; }
+.q-choices { display: grid; gap: var(--space-3); }
+.q-choice { display: grid; grid-template-columns: auto 1fr auto; gap: var(--space-3); align-items: center; }
+.q-choice__pick { width: 1.4rem; height: 1.4rem; accent-color: var(--jade-deep); }
+.q-tf { display: flex; gap: var(--space-3); }
+.q-tf__opt { cursor: pointer; gap: var(--space-2); }
+.q-tf__opt:has(input:checked) { background: var(--marker); }
+.check { display: inline-flex; gap: var(--space-2); align-items: center; min-height: 2.75rem; font-weight: 400; }
+.check input { width: 1.25rem; height: 1.25rem; accent-color: var(--jade-deep); }
+
+/* Exam info on content page */
+.exam-box { margin-top: var(--space-6); padding: var(--space-5); border: 2px solid var(--ink); border-radius: var(--radius-card); background: var(--card); box-shadow: var(--shadow-card); }
+.exam-box h2 { font-size: var(--step-1); }
+.exam-box__facts { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); color: var(--ink-soft); }
+.exam-box__facts strong { color: var(--ink); }
+.attempt-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-2); }
+.attempt-list li { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; }
+.study-actions { border-top: 0; margin-top: var(--space-5); padding-top: 0; }
+@media (max-width: 520px) { .q-card__top { grid-template-columns: 1fr; } .q-card { padding: var(--space-4); } }
+.q-choice--fill { grid-template-columns: 1fr auto; }

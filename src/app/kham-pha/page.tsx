@@ -10,7 +10,7 @@ import { ButtonLink } from "@/components/ui/Button";
 
 export const metadata: Metadata = { title: "Khám phá" };
 const PAGE_SIZE = 12;
-const TYPES = ["POST", "LESSON", "VOCAB_SET"];
+const TYPES = ["POST", "LESSON", "VOCAB_SET", "EXAM"];
 
 export default async function ExplorePage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;

@@ -23,7 +23,9 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
         languages={languages.map((l) => ({ id: l.id, name: l.name }))}
         action={updateContentAction.bind(null, c.id)}
         submitLabel="Lưu thay đổi"
-        initial={{ type: c.type, title: c.title, body: c.body, languageId: c.languageId, visibility: c.visibility, vocab: c.vocabItems }}
+        initial={{ type: c.type, title: c.title, body: c.body, languageId: c.languageId, visibility: c.visibility, vocab: c.vocabItems,
+          questions: c.questions.map((q) => ({ kind: q.kind, prompt: q.prompt, choices: q.choices, correct: q.correct, explanation: q.explanation ?? undefined, points: q.points })),
+          timeLimitMinutes: c.timeLimitSeconds ? c.timeLimitSeconds / 60 : null, showAnswers: c.showAnswers }}
       />
     </div>
   );
