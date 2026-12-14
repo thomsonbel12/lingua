@@ -98,3 +98,18 @@ test("trang người dùng chỉ liệt kê nội dung công khai của họ", a
   await expect(page.getByRole("heading", { name: "Công khai của Lan" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Riêng của Lan" })).toHaveCount(0);
 });
+
+test("mã ngôn ngữ không tồn tại → rỗng, không hiện toàn bộ nội dung", async ({ page }) => {
+  const a = await makeUser("a@ex.com");
+  await mk(a.id, "en", "Bài tiếng Anh");
+  await page.goto("/kham-pha?ngon-ngu=zz");
+  await expect(page.getByRole("heading", { name: "Bài tiếng Anh" })).toHaveCount(0);
+  await expect(page.getByText("Chưa có nội dung nào")).toBeVisible();
+});
+
+test("con-tro rác không làm hỏng trang", async ({ page }) => {
+  const a = await makeUser("a@ex.com");
+  await mk(a.id, "en", "Bài tiếng Anh");
+  const res = await page.goto("/kham-pha?con-tro=khong-ton-tai");
+  expect(res!.status()).toBe(200);
+});
