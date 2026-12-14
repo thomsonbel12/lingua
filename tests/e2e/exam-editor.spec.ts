@@ -84,6 +84,7 @@ test("sửa đề: đổi đề bài và đáp án rồi lưu", async ({ page, c
   const a = await makeUser("a@ex.com"); await signIn(context, a.id);
   const exam = await makeExam(a.id);
   await page.goto(`/c/${exam.id}/sua`);
+  await page.waitForLoadState("networkidle"); // đợi trang hydrate xong trước khi gõ
   await expect(page.getByLabel("Đề bài câu 1")).toHaveValue("Hai cộng hai bằng mấy?");
   await expect(page.getByLabel("Thời gian làm bài (phút)")).toHaveValue("10");
   await page.getByLabel("Đề bài câu 1").fill("Ba cộng ba bằng mấy?");
