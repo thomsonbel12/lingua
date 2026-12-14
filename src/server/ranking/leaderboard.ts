@@ -95,3 +95,15 @@ export async function getClassLeaderboard(viewer: User | null, classId: string, 
   if (!(await getClassForViewer(viewer, classId))) return null;
   return getLeaderboard({ scope: { kind: "CLASS", classId }, period, viewerId: viewer?.id ?? null, ...opts });
 }
+
+export type RankSummary = { allTime: { points: number; rank: number | null }; week: { points: number; rank: number | null } };
+
+/** Điểm và hạng toàn trang của một người (dùng cho trang hồ sơ). */
+export async function getRankSummary(userId: string, now: Date = new Date()): Promise<RankSummary> {
+  const one = async (period: Period) => {
+    const { me } = await getLeaderboard({ scope: { kind: "GLOBAL" }, period, viewerId: userId, limit: 1, now });
+    return { points: me?.points ?? 0, rank: me?.rank ?? null };
+  };
+  const [allTime, week] = await Promise.all([one("ALL"), one("WEEK")]);
+  return { allTime, week };
+}
