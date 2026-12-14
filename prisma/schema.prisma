@@ -11,25 +11,31 @@ enum Role {
   USER
   ADMIN
 }
+
 enum UserStatus {
   ACTIVE
   RESTRICTED
   BANNED
 }
+
 enum LangStatus {
   APPROVED
   PROPOSED
 }
+
 enum ContentType {
   POST
   LESSON
   VOCAB_SET
+  EXAM
 }
+
 enum Visibility {
   PUBLIC
   UNLISTED
   PRIVATE
 }
+
 enum ContentStatus {
   PUBLISHED
   PENDING_REVIEW
@@ -38,17 +44,20 @@ enum ContentStatus {
 }
 
 model User {
-  id           String     @id @default(cuid())
-  email        String     @unique
-  passwordHash String
-  displayName  String
-  role         Role       @default(USER)
-  status       UserStatus @default(ACTIVE)
-  createdAt    DateTime   @default(now())
-  sessions     Session[]
-  contents     Content[]
-  reports      Report[]
-  languages    Language[]
+  id            String          @id @default(cuid())
+  email         String          @unique
+  passwordHash  String
+  displayName   String
+  role          Role            @default(USER)
+  status        UserStatus      @default(ACTIVE)
+  createdAt     DateTime        @default(now())
+  sessions      Session[]
+  contents      Content[]
+  reports       Report[]
+  languages     Language[]
+  attempts      Attempt[]
+  vocabProgress VocabProgress[]
+  vocabReviews  VocabReview[]
 }
 
 model Session {
@@ -70,34 +79,40 @@ model Language {
 }
 
 model Content {
-  id         String        @id @default(cuid())
-  type       ContentType
-  title      String
-  body       String        @default("")
-  languageId String
-  language   Language      @relation(fields: [languageId], references: [id])
-  authorId   String
-  author     User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  visibility Visibility
-  status     ContentStatus
-  createdAt  DateTime      @default(now())
-  updatedAt  DateTime      @updatedAt
-  vocabItems VocabItem[]
-  reports    Report[]
+  id               String        @id @default(cuid())
+  type             ContentType
+  title            String
+  body             String        @default("")
+  languageId       String
+  language         Language      @relation(fields: [languageId], references: [id])
+  authorId         String
+  author           User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  visibility       Visibility
+  status           ContentStatus
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
+  timeLimitSeconds Int?
+  showAnswers      Boolean       @default(true)
+  vocabItems       VocabItem[]
+  reports          Report[]
+  questions        Question[]
+  attempts         Attempt[]
 
   @@index([status, visibility, createdAt])
   @@index([authorId])
 }
 
 model VocabItem {
-  id            String  @id @default(cuid())
+  id            String          @id @default(cuid())
   contentId     String
-  content       Content @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  content       Content         @relation(fields: [contentId], references: [id], onDelete: Cascade)
   position      Int
   term          String
   meaning       String
   pronunciation String?
   example       String?
+  progress      VocabProgress[]
+  reviews       VocabReview[]
 }
 
 model Report {
@@ -110,4 +125,84 @@ model Report {
   createdAt  DateTime @default(now())
 
   @@unique([contentId, reporterId])
+}
+
+enum QuestionKind {
+  SINGLE
+  MULTIPLE
+  FILL
+  TRUE_FALSE
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  ABANDONED
+}
+
+enum ReviewKind {
+  CARD
+  QUIZ
+}
+
+model Question {
+  id          String       @id @default(cuid())
+  contentId   String
+  content     Content      @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  position    Int
+  kind        QuestionKind
+  prompt      String
+  choices     String[]
+  correct     String[]
+  explanation String?
+  points      Int          @default(1)
+
+  @@index([contentId, position])
+}
+
+model Attempt {
+  id          String        @id @default(cuid())
+  contentId   String
+  content     Content       @relation(fields: [contentId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status      AttemptStatus @default(IN_PROGRESS)
+  startedAt   DateTime      @default(now())
+  deadlineAt  DateTime?
+  submittedAt DateTime?
+  late        Boolean       @default(false)
+  questions   Json
+  answers     Json?
+  result      Json?
+  score       Int?
+  maxScore    Int?
+
+  @@index([userId, contentId])
+}
+
+model VocabProgress {
+  id             String    @id @default(cuid())
+  userId         String
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabItemId    String
+  vocabItem      VocabItem @relation(fields: [vocabItemId], references: [id], onDelete: Cascade)
+  box            Int       @default(0)
+  dueAt          DateTime  @default(now())
+  correctCount   Int       @default(0)
+  lastReviewedAt DateTime?
+
+  @@unique([userId, vocabItemId])
+}
+
+model VocabReview {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vocabItemId String
+  vocabItem   VocabItem  @relation(fields: [vocabItemId], references: [id], onDelete: Cascade)
+  kind        ReviewKind
+  correct     Boolean
+  createdAt   DateTime   @default(now())
+
+  @@index([userId, createdAt])
 }
