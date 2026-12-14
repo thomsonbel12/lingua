@@ -12,6 +12,7 @@ export function Flashcards({ setId, cards, moreAvailable }: { setId: string; car
   const [i, setI] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [pending, setPending] = useState(0);
+  const [saveError, setSaveError] = useState(false);
   const [forgot, setForgot] = useState(0);
   const done = i >= cards.length;
   const card = cards[i];
@@ -22,7 +23,7 @@ export function Flashcards({ setId, cards, moreAvailable }: { setId: string; car
     setPending((n) => n + 1);
     if (!remembered) setForgot((n) => n + 1);
     setFlipped(false); setI((x) => x + 1);
-    recordReviewAction(card.vocabItemId, remembered).finally(() => setPending((n) => n - 1));
+    recordReviewAction(card.vocabItemId, remembered).catch(() => setSaveError(true)).finally(() => setPending((n) => n - 1));
   }, [card]);
 
   useEffect(() => {
@@ -53,6 +54,7 @@ export function Flashcards({ setId, cards, moreAvailable }: { setId: string; car
   if (done) {
     return (
       <div className="empty">
+        {saveError && <p className="field__error" role="alert">Một số thẻ chưa lưu được. Hãy kiểm tra kết nối rồi ôn lại.</p>}
         <h2>Hôm nay bạn đã ôn {cards.length} thẻ</h2>
         <p>{forgot > 0 ? `${forgot} thẻ chưa nhớ sẽ hiện lại ngay khi bạn ôn tiếp.` : "Bạn nhớ hết các thẻ vừa rồi."}</p>
         <div className="result__actions" style={{ justifyContent: "center" }}>
