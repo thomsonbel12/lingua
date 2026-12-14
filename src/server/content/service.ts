@@ -124,10 +124,10 @@ export async function getContent(id: string, viewer: User | null): Promise<Conte
   return c;
 }
 
-export async function listPublic(filter: { languageId?: string; type?: ContentType; cursor?: string; take?: number }) {
+export async function listPublic(filter: { languageId?: string; type?: ContentType; authorId?: string; cursor?: string; take?: number }) {
   const take = Math.min(Math.max(filter.take ?? 20, 1), 50);
   const rows = await prisma.content.findMany({
-    where: { visibility: "PUBLIC", status: "PUBLISHED", languageId: filter.languageId, type: filter.type },
+    where: { visibility: "PUBLIC", status: "PUBLISHED", languageId: filter.languageId, type: filter.type, authorId: filter.authorId },
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: take + 1,
     ...(filter.cursor ? { cursor: { id: filter.cursor }, skip: 0 } : {}),
