@@ -1,8 +1,12 @@
 # Lingua
 
 Website học và ôn ngoại ngữ do cộng đồng cùng xây: ai cũng đăng được bài viết, bài học, bộ từ vựng bằng bất kỳ ngôn ngữ nào.
-Đây là **giai đoạn 1** (nền tảng): tài khoản, đăng nội dung, kho cá nhân, kiểm duyệt, trang quản trị.
-Lớp học, bài thi, xếp hạng sẽ làm ở các giai đoạn sau (xem `docs/superpowers/specs/`).
+Đã có **giai đoạn 1** (nền tảng): tài khoản, đăng nội dung, kho cá nhân, kiểm duyệt, trang quản trị.
+Và **giai đoạn 2** (học và thi):
+- **Bộ đề thi** với bốn loại câu hỏi (một đáp án, nhiều đáp án, đúng/sai, điền từ), giới hạn thời gian, tự lưu bài, nộp bài và chấm tự động, làm lại, bật/tắt xem đáp án. Mỗi lượt làm giữ bản chụp đề lúc bắt đầu nên sửa đề không làm đổi kết quả cũ. Đáp án đúng không bao giờ gửi xuống trình duyệt trước khi nộp.
+- **Học từ vựng**: thẻ ghi nhớ lặp lại ngắt quãng (6 hộp: 0, 1, 3, 7, 14, 30 ngày) tại `/c/<id>/on-tap`, và luyện tập trắc nghiệm nghĩa tại `/c/<id>/luyen-tap`.
+
+Lớp học (giai đoạn 3) và xếp hạng (giai đoạn 4) sẽ làm sau (xem `docs/superpowers/specs/`).
 
 ## Chạy bằng Docker
 
