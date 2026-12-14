@@ -6,7 +6,12 @@ Và **giai đoạn 2** (học và thi):
 - **Bộ đề thi** với bốn loại câu hỏi (một đáp án, nhiều đáp án, đúng/sai, điền từ), giới hạn thời gian, tự lưu bài, nộp bài và chấm tự động, làm lại, bật/tắt xem đáp án. Mỗi lượt làm giữ bản chụp đề lúc bắt đầu nên sửa đề không làm đổi kết quả cũ. Đáp án đúng không bao giờ gửi xuống trình duyệt trước khi nộp.
 - **Học từ vựng**: thẻ ghi nhớ lặp lại ngắt quãng (6 hộp: 0, 1, 3, 7, 14, 30 ngày) tại `/c/<id>/on-tap`, và luyện tập trắc nghiệm nghĩa tại `/c/<id>/luyen-tap`.
 
-Lớp học (giai đoạn 3) và xếp hạng (giai đoạn 4) sẽ làm sau (xem `docs/superpowers/specs/`).
+Và **giai đoạn 3** (lớp học):
+- **Lớp public**: ai cũng xem và tham gia được, tài liệu lớp thấy được cho mọi người. **Lớp private**: chỉ thành viên thấy, vào bằng link mời `/moi/<mã>`. Mã 22 ký tự ngẫu nhiên; chủ lớp tạo lại mã (link cũ hết hiệu lực) hoặc xóa thành viên tại `/lop/<id>/quan-ly`. Mở link mời không tự tham gia, phải bấm "Tham gia lớp".
+- **Gói**: tạo lớp private cần cờ gói. Quản trị viên bật/tắt tay ở Quản trị, Người dùng, nút "Bật gói" / "Tắt gói". Tắt cờ không ảnh hưởng lớp private đã có, chỉ chặn tạo lớp private mới.
+- Chủ lớp đăng tài liệu riêng của lớp (`/viet?lop=<id>`), giao bộ đề và bộ từ vựng cho lớp, và xem kết quả từng thành viên.
+
+Xếp hạng (giai đoạn 4) sẽ làm sau (xem `docs/superpowers/specs/`).
 
 ## Chạy bằng Docker
 
