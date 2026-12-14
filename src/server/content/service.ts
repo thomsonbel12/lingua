@@ -1,15 +1,12 @@
-import type { Content, ContentStatus, ContentType, Language, Prisma, User, VocabItem, Visibility } from "@prisma/client";
+import type { Content, ContentStatus, ContentType, Language, Prisma, Question, User, VocabItem, Visibility } from "@prisma/client";
 import { prisma } from "@/server/db";
-import { ForbiddenError, NotFoundError } from "@/server/errors";
+import { ContentError, ForbiddenError, NotFoundError } from "@/server/errors";
+import { questionsText, validateQuestions, validateTimeLimit, type QuestionInput } from "@/server/exams/schema";
 import { moderate } from "@/server/moderation/filters";
 import { assertWithinRateLimit } from "@/server/moderation/rateLimit";
 import { canView } from "./visibility";
 
-export class ContentError extends Error {
-  constructor(public code: string, message: string) {
-    super(message);
-  }
-}
+export { ContentError };
 
 export type VocabInput = { term: string; meaning: string; pronunciation?: string; example?: string };
 export type ContentInput = {
@@ -19,6 +16,9 @@ export type ContentInput = {
   languageId: string;
   visibility: Visibility;
   vocabItems?: VocabInput[];
+  questions?: QuestionInput[];
+  timeLimitMinutes?: number | null;
+  showAnswers?: boolean;
 };
 
 const MAX_TITLE = 150;
@@ -44,37 +44,50 @@ async function validate(input: ContentInput) {
   if (input.type === "VOCAB_SET" && vocab.length === 0) {
     throw new ContentError("EMPTY_VOCAB", "Bộ từ vựng cần ít nhất một từ");
   }
-  return { title, vocab };
+  let questions: ReturnType<typeof validateQuestions> | undefined;
+  let timeLimitSeconds: number | null = null;
+  if (input.type === "EXAM") {
+    questions = validateQuestions(input.questions);
+    timeLimitSeconds = validateTimeLimit(input.timeLimitMinutes);
+  }
+  return { title, vocab, questions, timeLimitSeconds };
 }
 
 function assertCanPost(user: User) {
   if (user.status === "BANNED") throw new ContentError("BANNED", "Tài khoản của bạn đã bị khóa");
 }
 
-async function decideStatus(author: User, title: string, input: ContentInput, vocab: ReturnType<typeof cleanVocab>, contentId?: string): Promise<ContentStatus> {
+async function decideStatus(author: User, title: string, input: ContentInput, vocab: ReturnType<typeof cleanVocab>, contentId?: string, questions?: QuestionInput[]): Promise<ContentStatus> {
   const verdict = await moderate({
     contentId, author, title, body: input.body, visibility: input.visibility,
-    vocabText: vocab.map((v) => `${v.term} ${v.meaning} ${v.example ?? ""}`).join("\n"),
+    extraText: [vocab.map((v) => `${v.term} ${v.meaning} ${v.example ?? ""}`).join("\n"), questions ? questionsText(questions) : ""].join("\n"),
   });
   return verdict.decision === "PUBLISH" ? "PUBLISHED" : "PENDING_REVIEW";
 }
 
 export async function createContent(author: User, input: ContentInput): Promise<Content> {
   assertCanPost(author);
-  const { title, vocab } = await validate(input);
+  const { title, vocab, questions, timeLimitSeconds } = await validate(input);
   await assertWithinRateLimit(author);
-  const status = await decideStatus(author, title, input, vocab);
+  const status = await decideStatus(author, title, input, vocab, undefined, questions);
   return prisma.content.create({
     data: {
       type: input.type, title, body: input.body, languageId: input.languageId,
       authorId: author.id, visibility: input.visibility, status,
       vocabItems: { create: vocab.map((v, position) => ({ ...v, position })) },
+      ...(input.type === "EXAM"
+        ? {
+            timeLimitSeconds,
+            showAnswers: input.showAnswers ?? true,
+            questions: { create: (questions ?? []).map((q, position) => ({ ...q, position })) },
+          }
+        : {}),
     },
   });
 }
 
 export async function updateContent(user: User, id: string, patch: Partial<ContentInput>): Promise<Content> {
-  const existing = await prisma.content.findUnique({ where: { id }, include: { vocabItems: true } });
+  const existing = await prisma.content.findUnique({ where: { id }, include: { vocabItems: true, questions: { orderBy: { position: "asc" } } } });
   if (!existing) throw new NotFoundError();
   if (existing.authorId !== user.id) throw new ForbiddenError();
   if (existing.status === "REMOVED") throw new ForbiddenError("Nội dung này đã bị gỡ nên không thể chỉnh sửa");
@@ -83,17 +96,21 @@ export async function updateContent(user: User, id: string, patch: Partial<Conte
     type: existing.type, title: existing.title, body: existing.body, languageId: existing.languageId,
     visibility: existing.visibility,
     vocabItems: existing.vocabItems.map((v) => ({ term: v.term, meaning: v.meaning, pronunciation: v.pronunciation ?? undefined, example: v.example ?? undefined })),
+    questions: existing.questions.map((q) => ({ kind: q.kind, prompt: q.prompt, choices: q.choices, correct: q.correct, explanation: q.explanation ?? undefined, points: q.points })),
+    timeLimitMinutes: existing.timeLimitSeconds === null ? null : existing.timeLimitSeconds / 60,
+    showAnswers: existing.showAnswers,
     ...patch,
   } as ContentInput;
   merged.type = existing.type; // không đổi loại sau khi tạo
-  const { title, vocab } = await validate(merged);
+  const { title, vocab, questions, timeLimitSeconds } = await validate(merged);
   const data: Prisma.ContentUpdateInput = {
     title, body: merged.body, visibility: merged.visibility,
     language: { connect: { id: merged.languageId } },
+    ...(existing.type === "EXAM" ? { timeLimitSeconds, showAnswers: merged.showAnswers ?? true } : {}),
   };
   // Kiểm duyệt lại khi nội dung công khai thay đổi hoặc vừa được chuyển sang PUBLIC.
   if (merged.visibility === "PUBLIC") {
-    data.status = await decideStatus(user, title, merged, vocab, id);
+    data.status = await decideStatus(user, title, merged, vocab, id, questions);
   } else if (existing.status === "PENDING_REVIEW" || existing.status === "PUBLISHED") {
     data.status = "PUBLISHED";
   }
@@ -101,6 +118,10 @@ export async function updateContent(user: User, id: string, patch: Partial<Conte
     if (patch.vocabItems) {
       await tx.vocabItem.deleteMany({ where: { contentId: id } });
       await tx.vocabItem.createMany({ data: vocab.map((v, position) => ({ ...v, position, contentId: id })) });
+    }
+    if (existing.type === "EXAM" && patch.questions) {
+      await tx.question.deleteMany({ where: { contentId: id } });
+      await tx.question.createMany({ data: (questions ?? []).map((q, position) => ({ ...q, position, contentId: id })) });
     }
     return tx.content.update({ where: { id }, data });
   });
@@ -113,12 +134,12 @@ export async function deleteContent(user: User, id: string): Promise<void> {
   await prisma.content.delete({ where: { id } });
 }
 
-export type ContentFull = Content & { vocabItems: VocabItem[]; author: User; language: Language };
+export type ContentFull = Content & { vocabItems: VocabItem[]; questions: Question[]; author: User; language: Language };
 
 export async function getContent(id: string, viewer: User | null): Promise<ContentFull | null> {
   const c = await prisma.content.findUnique({
     where: { id },
-    include: { vocabItems: { orderBy: { position: "asc" } }, author: true, language: true },
+    include: { vocabItems: { orderBy: { position: "asc" } }, questions: { orderBy: { position: "asc" } }, author: true, language: true },
   });
   if (!c || !canView(c, viewer, { direct: true })) return null;
   return c;

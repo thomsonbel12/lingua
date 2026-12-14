@@ -7,7 +7,7 @@ export type ModerationCtx = {
   author: User;
   title: string;
   body: string;
-  vocabText: string;
+  extraText: string;
   visibility: Visibility;
   contentId?: string; // khi sửa bài, để không so trùng với chính nó
 };
@@ -15,7 +15,7 @@ export type ModerationCtx = {
 export type ModerationDecision = { decision: "PUBLISH" } | { decision: "HOLD"; reasons: string[] };
 export type Filter = (ctx: ModerationCtx) => Promise<string | null>;
 
-const fullText = (c: ModerationCtx) => `${c.title}\n${c.body}\n${c.vocabText}`;
+const fullText = (c: ModerationCtx) => `${c.title}\n${c.body}\n${c.extraText}`;
 const normalize = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 const countLinks = (s: string) => (s.match(/https?:\/\/|www\./gi) ?? []).length;
 

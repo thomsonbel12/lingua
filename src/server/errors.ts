@@ -9,3 +9,9 @@ export class NotFoundError extends Error {
     super(message);
   }
 }
+
+export class ContentError extends Error {
+  constructor(public code: string, message: string) {
+    super(message);
+  }
+}

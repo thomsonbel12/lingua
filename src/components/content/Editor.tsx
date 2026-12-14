@@ -7,7 +7,7 @@ import { Markdown } from "./Markdown";
 import type { FormState } from "@/app/c/actions";
 
 export type EditorInitial = {
-  type: "POST" | "LESSON" | "VOCAB_SET";
+  type: "POST" | "LESSON" | "VOCAB_SET" | "EXAM";
   title: string;
   body: string;
   languageId: string;
