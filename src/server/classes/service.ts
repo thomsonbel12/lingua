@@ -165,3 +165,10 @@ export async function listMembers(user: User, classId: string) {
   const rows = await prisma.classMember.findMany({ where: { classId }, include: { user: { select: { displayName: true } } }, orderBy: { joinedAt: "asc" } });
   return rows.map((m) => ({ userId: m.userId, displayName: m.user.displayName, role: m.role, joinedAt: m.joinedAt }));
 }
+
+/** Quản trị viên bật/tắt cờ gói (bản đầu chưa có thanh toán thật). */
+export async function setPrivateClassAllowed(admin: User, userId: string, allowed: boolean): Promise<void> {
+  if (admin.role !== "ADMIN") throw new ForbiddenError();
+  const res = await prisma.user.updateMany({ where: { id: userId }, data: { canCreatePrivateClass: allowed } });
+  if (res.count === 0) throw new NotFoundError("Không tìm thấy người dùng");
+}

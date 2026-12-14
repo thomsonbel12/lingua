@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/server/auth/session";
 import { decide, setUserStatus } from "@/server/moderation/reports";
 import { approveLanguage } from "@/server/languages";
 import { ForbiddenError } from "@/server/errors";
+import { setPrivateClassAllowed } from "@/server/classes/service";
 
 async function admin() {
   const u = await getCurrentUser();
@@ -25,5 +26,10 @@ export async function approveLanguageAction(id: string): Promise<void> {
 
 export async function setUserStatusAction(userId: string, status: UserStatus): Promise<void> {
   await setUserStatus(await admin(), userId, status);
+  revalidatePath("/quan-tri/nguoi-dung");
+}
+
+export async function setPrivateClassAllowedAction(userId: string, allowed: boolean): Promise<void> {
+  await setPrivateClassAllowed(await admin(), userId, allowed);
   revalidatePath("/quan-tri/nguoi-dung");
 }
