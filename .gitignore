@@ -1,0 +1,7 @@
+node_modules
+.next
+.env
+.superpowers
+*.log
+test-results
+playwright-report
