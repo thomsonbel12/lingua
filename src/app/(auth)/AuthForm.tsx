@@ -9,15 +9,18 @@ import type { AuthFormState } from "./actions";
 type Props = {
   mode: "register" | "login";
   action: (prev: AuthFormState, fd: FormData) => Promise<AuthFormState>;
+  next?: string;
 };
 
-export function AuthForm({ mode, action }: Props) {
+export function AuthForm({ mode, action, next }: Props) {
+  const q = next ? `?next=${encodeURIComponent(next)}` : "";
   const [state, formAction, pending] = useActionState<AuthFormState, FormData>(action, {});
   const isRegister = mode === "register";
   const err = (field: string) => (state.error && (state.field === field || (!state.field && field === "password" && !isRegister)) ? state.error : undefined);
   const generalError = state.error && !["email", "password", "displayName"].includes(state.field ?? "") && isRegister ? state.error : undefined;
   return (
     <form action={formAction} className="stack auth-form" noValidate>
+      {next && <input type="hidden" name="next" value={next} />}
       {isRegister && (
         <Input id="displayName" name="displayName" label="Tên hiển thị" autoComplete="name" required defaultValue={state.values?.displayName} error={err("displayName")} />
       )}
@@ -27,7 +30,7 @@ export function AuthForm({ mode, action }: Props) {
       {generalError && <p className="field__error" role="alert">{generalError}</p>}
       <Button type="submit" variant="primary" disabled={pending}>{isRegister ? "Tạo tài khoản" : "Đăng nhập"}</Button>
       <p>
-        {isRegister ? <>Đã có tài khoản? <Link href="/dang-nhap">Đăng nhập</Link></> : <>Chưa có tài khoản? <Link href="/dang-ky">Đăng ký</Link></>}
+        {isRegister ? <>Đã có tài khoản? <Link href={`/dang-nhap${q}`}>Đăng nhập</Link></> : <>Chưa có tài khoản? <Link href={`/dang-ky${q}`}>Đăng ký</Link></>}
       </p>
     </form>
   );

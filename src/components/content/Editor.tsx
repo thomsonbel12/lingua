@@ -22,12 +22,14 @@ export type EditorInitial = {
 
 type Row = { key: number; term: string; meaning: string; pronunciation: string; example: string };
 
-export function Editor({ languages, initial, action, submitLabel, lockType }: {
+export function Editor({ languages, initial, action, submitLabel, lockType, classInfo }: {
   languages: { id: string; name: string }[];
   initial?: EditorInitial;
   action: (prev: FormState, fd: FormData) => Promise<FormState>;
   submitLabel: string;
   lockType?: boolean;
+  /** Tài liệu của lớp: ẩn ô ngôn ngữ và quyền xem (do lớp quyết định). `id` chỉ có khi đang đăng mới. */
+  classInfo?: { id?: string; name: string };
 }) {
   const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
   const [type, setType] = useState<EditorInitial["type"]>(initial?.type ?? "POST");
@@ -58,14 +60,23 @@ export function Editor({ languages, initial, action, submitLabel, lockType }: {
           <option value="VOCAB_SET">Bộ từ vựng</option>
           <option value="EXAM">Bộ đề thi</option>
         </Select>
-        <Select id="languageId" name="languageId" label="Ngôn ngữ" value={languageId} onChange={(e) => setLanguageId(e.target.value)}>
-          {languages.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
-        </Select>
-        <Select id="visibility" name="visibility" label="Ai xem được" value={visibility} onChange={(e) => setVisibility(e.target.value)}>
-          <option value="PUBLIC">Công khai</option>
-          <option value="UNLISTED">Ai có link</option>
-          <option value="PRIVATE">Riêng tư</option>
-        </Select>
+        {classInfo ? (
+          <>
+            {classInfo.id && <input type="hidden" name="classId" value={classInfo.id} />}
+            <p className="editor__class" role="note">{classInfo.id ? `Đăng vào lớp ${classInfo.name}` : `Tài liệu của lớp ${classInfo.name}`}. Ngôn ngữ và người xem do lớp quyết định.</p>
+          </>
+        ) : (
+          <>
+            <Select id="languageId" name="languageId" label="Ngôn ngữ" value={languageId} onChange={(e) => setLanguageId(e.target.value)}>
+              {languages.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+            </Select>
+            <Select id="visibility" name="visibility" label="Ai xem được" value={visibility} onChange={(e) => setVisibility(e.target.value)}>
+              <option value="PUBLIC">Công khai</option>
+              <option value="UNLISTED">Ai có link</option>
+              <option value="PRIVATE">Riêng tư</option>
+            </Select>
+          </>
+        )}
       </div>
       <Input id="title" name="title" label="Tiêu đề" maxLength={150} value={title} onChange={(e) => setTitle(e.target.value)} required />
 

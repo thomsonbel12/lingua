@@ -343,3 +343,11 @@ table.vocab { width: 100%; border-collapse: collapse; }
 .radio-card[aria-disabled="true"] { opacity: 0.7; cursor: not-allowed; border-style: dashed; }
 .radio-card input { margin-top: 0.3rem; accent-color: var(--jade); }
 .radio-card .field__hint { display: block; }
+.class-head { display: grid; gap: var(--space-3); }
+.class-head h1 { margin: 0; overflow-wrap: anywhere; }
+.class-head__desc { max-width: 60ch; }
+.invite-page { max-width: 36rem; }
+.invite-page h1 { overflow-wrap: anywhere; }
+.invite-box .search-row { display: flex; gap: var(--space-3); flex-wrap: wrap; }
+.invite-box .input { flex: 1 1 14rem; min-width: 0; }
+.editor__class { grid-column: 1 / -1; margin: 0; padding: var(--space-3) var(--space-4); background: #fffbe3; border: 2px solid var(--ink); border-radius: var(--radius-card); }

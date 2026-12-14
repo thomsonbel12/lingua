@@ -172,3 +172,13 @@ export async function setPrivateClassAllowed(admin: User, userId: string, allowe
   const res = await prisma.user.updateMany({ where: { id: userId }, data: { canCreatePrivateClass: allowed } });
   if (res.count === 0) throw new NotFoundError("Không tìm thấy người dùng");
 }
+
+/** Tài liệu của lớp mà `viewer` được thấy: chủ lớp và admin thấy cả bài chờ duyệt, người khác chỉ thấy bài đã đăng. */
+export async function listClassMaterials(classId: string, viewer: User | null) {
+  const privileged = viewer && (viewer.role === "ADMIN" || (await getClassRole(viewer, classId)) === "OWNER");
+  return prisma.content.findMany({
+    where: { classId, status: privileged ? { not: "REMOVED" } : "PUBLISHED" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    include: { language: true },
+  });
+}

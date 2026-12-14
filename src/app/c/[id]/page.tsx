@@ -29,6 +29,7 @@ export default async function ContentPage({ params }: { params: Promise<{ id: st
           {c.status !== "PUBLISHED" && <Badge tone="marker">{t(`status${c.status}` as MessageKey)}</Badge>}
         </div>
         <h1>{c.title}</h1>
+        {c.classroom && <p><Link href={`/lop/${c.classroom.id}`}>Về lớp {c.classroom.name}</Link></p>}
         <p className="content-page__by">Bởi {c.author.displayName}, {c.createdAt.toLocaleDateString("vi-VN")}</p>
       </header>
 
@@ -63,7 +64,7 @@ export default async function ContentPage({ params }: { params: Promise<{ id: st
           {user ? (
             <form action={startExamAction.bind(null, c.id)}><Button type="submit" variant="primary">Bắt đầu làm bài</Button></form>
           ) : (
-            <Link className="btn btn--primary" href="/dang-nhap">Đăng nhập để làm bài</Link>
+            <Link className="btn btn--primary" href={`/dang-nhap?next=${encodeURIComponent(`/c/${c.id}`)}`}>Đăng nhập để làm bài</Link>
           )}
           {attempts.length > 0 && (
             <>

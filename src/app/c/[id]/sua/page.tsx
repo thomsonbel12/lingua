@@ -20,6 +20,7 @@ export default async function EditPage({ params }: { params: Promise<{ id: strin
       <h1>Sửa bài</h1>
       <Editor
         lockType
+        classInfo={c.classroom ? { name: c.classroom.name } : undefined}
         languages={languages.map((l) => ({ id: l.id, name: l.name }))}
         action={updateContentAction.bind(null, c.id)}
         submitLabel="Lưu thay đổi"

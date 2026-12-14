@@ -83,3 +83,15 @@ describe("sửa và xem tài liệu lớp", () => {
     expect((await listMine(owner)).map((c) => c.id)).toEqual(expect.arrayContaining([a.id, b.id, normal.id]));
   });
 });
+
+describe("listClassMaterials", () => {
+  it("khách và người ngoài lớp public chỉ thấy bài đã duyệt; chủ lớp thấy cả bài chờ duyệt; sắp xếp mới nhất trước", async () => {
+    const { listClassMaterials } = await import("@/server/classes/service");
+    const a = await createContent(owner, post({ classId: pub.id, title: "Bài A" }));
+    const held = await createContent(owner, post({ classId: pub.id, title: "Bài B", body: BANNED_WORDS[0] }));
+    const c = await createContent(owner, post({ classId: pub.id, title: "Bài C" }));
+    expect((await listClassMaterials(pub.id, null)).map((x) => x.id)).toEqual([c.id, a.id]);
+    expect((await listClassMaterials(pub.id, owner)).map((x) => x.id)).toEqual([c.id, held.id, a.id]);
+    expect((await listClassMaterials(pub.id, outsider)).map((x) => x.id)).toEqual([c.id, a.id]);
+  });
+});

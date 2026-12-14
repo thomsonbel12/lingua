@@ -39,6 +39,7 @@ function readInput(fd: FormData): ContentInput {
     body: String(fd.get("body") ?? ""),
     languageId: String(fd.get("languageId") ?? ""),
     visibility: String(fd.get("visibility") ?? "PUBLIC") as Visibility,
+    classId: String(fd.get("classId") ?? "") || undefined,
     vocabItems: terms.map((term, i) => ({ term, meaning: meanings[i] ?? "", pronunciation: prons[i], example: examples[i] })),
   };
 }
@@ -62,7 +63,7 @@ export async function createContentAction(_prev: FormState, fd: FormData): Promi
 export async function updateContentAction(id: string, _prev: FormState, fd: FormData): Promise<FormState> {
   const user = await requireUser();
   try {
-    const { type: _type, ...patch } = readInput(fd);
+    const { type: _type, classId: _classId, ...patch } = readInput(fd);
     await updateContent(user, id, patch);
   } catch (e) {
     return { error: toMessage(e) };

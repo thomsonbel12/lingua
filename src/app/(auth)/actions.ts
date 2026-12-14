@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { SESSION_COOKIE, clearSessionCookie, destroySession, setSessionCookie } from "@/server/auth/session";
 import { AuthError, login, registerUser } from "@/server/auth/register";
+import { safeNext } from "@/server/auth/next";
 
 export async function logoutAction(): Promise<void> {
   const token = (await cookies()).get(SESSION_COOKIE)?.value;
@@ -31,7 +32,7 @@ export async function registerAction(_prev: AuthFormState, formData: FormData): 
     if (e instanceof AuthError) return { error: e.message, field: e.field, values: { email, displayName } };
     throw e;
   }
-  redirect("/");
+  redirect(safeNext(String(formData.get("next") ?? "")));
 }
 
 export async function loginAction(_prev: AuthFormState, formData: FormData): Promise<AuthFormState> {
@@ -43,5 +44,5 @@ export async function loginAction(_prev: AuthFormState, formData: FormData): Pro
     if (e instanceof AuthError) return { error: e.message, values: { email } };
     throw e;
   }
-  redirect("/");
+  redirect(safeNext(String(formData.get("next") ?? "")));
 }

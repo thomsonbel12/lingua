@@ -65,3 +65,10 @@ export async function makeClass(ownerId: string, o: { name?: string; visibility?
 export async function setPlan(userId: string, on: boolean) {
   await prisma.user.update({ where: { id: userId }, data: { canCreatePrivateClass: on } });
 }
+
+/** Chủ lớp đăng một bài viết vào lớp. */
+export async function classPost(ownerId: string, classId: string, title: string) {
+  const owner = await prisma.user.findUniqueOrThrow({ where: { id: ownerId } });
+  const lang = await prisma.language.findUniqueOrThrow({ where: { code: "ja" } });
+  return createContent(owner, { type: "POST", title, body: "nội dung", languageId: lang.id, visibility: "PUBLIC", classId });
+}
